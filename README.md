@@ -2,7 +2,7 @@ English | [简体中文](README.zh-CN.md)
 
 # Hokusai's Great Wave off Kanagawa PCB art (200 x 160 mm)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: CC BY-NC-SA 4.0 + PolyForm NC](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0%20%2B%20PolyForm%20NC-d97706.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/iF2007/hokusai-great-wave-off-kanagawa-pcb?label=Release)](https://github.com/iF2007/hokusai-great-wave-off-kanagawa-pcb/releases)
 [![KiCad](https://img.shields.io/badge/KiCad-7.0-314CB0.svg)](kicad/great_wave_200x160.kicad_pcb)
 [![Stackup](https://img.shields.io/badge/PCB-2--Layer%20FR--4%20Blue%20ENIG-1f5a7a.svg)](gerbers/great_wave_200x160_gerber.zip)
@@ -105,7 +105,10 @@ Upload [`gerbers/great_wave_200x160_gerber.zip`](gerbers/great_wave_200x160_gerb
 
 ```text
 .
-├── LICENSE                                    # MIT License
+├── LICENSE                                    # Non-commercial dual license and commercial terms
+├── LICENSES/
+│   ├── CC-BY-NC-SA-4.0.txt                    # Full CC BY-NC-SA 4.0 text (hardware and assets)
+│   └── PolyForm-Noncommercial-1.0.0.txt       # Full PolyForm Noncommercial 1.0.0 text (scripts)
 ├── README.md                                  # English guide and cost review (default)
 ├── README.zh-CN.md                            # Simplified Chinese guide and cost review
 ├── VERIFICATION_REPORT.md                     # Full KiCad, gerbv, DFM, and cost audit
@@ -145,4 +148,10 @@ python3 scripts/verify_and_render.py
 
 ## Community and license
 
-If you fabricate this board, open an issue with a photo of your finished piece or custom wooden stand. The PCB design files, Gerber outputs, 3D model, and Python scripts are released under the [MIT License](LICENSE).
+If you fabricate this board for personal use, open an issue with a photo of your finished piece or wooden stand.
+
+This repository is licensed strictly for non-commercial use (see [LICENSE](LICENSE)):
+
+- Hardware designs, KiCad files, Gerber outputs, 3D STEP model, renders, and documentation: [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt). You may fabricate for personal non-commercial use and share modified versions with attribution under the same non-commercial share-alike license.
+- Build and verification Python scripts in `scripts/`: [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.txt).
+- Commercial use (including selling fabricated boards, paid fulfillment, or commercial promotional distribution) is prohibited without a separate paid commercial license or written authorization. Contact [@iF2007](https://github.com/iF2007) via [GitHub Issues](https://github.com/iF2007/hokusai-great-wave-off-kanagawa-pcb/issues) for commercial licensing.

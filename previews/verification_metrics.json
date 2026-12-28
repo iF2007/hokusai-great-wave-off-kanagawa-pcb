@@ -40,7 +40,7 @@
     "large_board_surcharge_limit_cm2": 650.0,
     "front_enig_exposed_pct": 11.03,
     "back_enig_exposed_pct": 1.11,
-    "combined_enig_exposed_pct": 12.13,
+    "combined_enig_exposed_pct": 12.14,
     "enig_surcharge_threshold_pct": 30.0,
     "enig_area_surcharge_free": true,
     "hole_density_per_m2": 10437.5,

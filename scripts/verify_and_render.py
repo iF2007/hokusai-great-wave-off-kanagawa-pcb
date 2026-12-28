@@ -386,6 +386,8 @@ def main() -> None:
         print(f"  gerbv [{tag:6s}] {p.name:36s} shape={arr.shape} coverage={nz:5.2f}%  errors={'NONE' if 'error' not in log.lower() else 'CHECK'}")
 
     # Also generate standard multi-layer CAM viewer inspection image directly from gerbv!
+    # gerbv stacks CLI layers front-to-back (first file rendered on top), so put Edge.Cuts and Drill first
+    # so every drilled hole is clearly visible centered inside its copper ring.
     cam_png = OUT_PREVIEW / "gerbv_cam_inspection.png"
     subprocess.run(
         [
@@ -393,11 +395,11 @@ def main() -> None:
             "-O", f"{ox_in:.6f}x{oy_in:.6f}",
             "-W", f"{W_IN:.6f}x{H_IN:.6f}",
             "-b", "#0E2D40",
-            "-f", "#E5C158FF", str(f_cu_p),    # Gold Copper
-            "-f", "#8B5A2B99", str(f_msk_p),   # Mask openings (translucent amber)
+            "-f", "#00E5FFFF", str(edge_p),    # Cyan Board Outline (top)
+            "-f", "#111111FF", str(drl_p),     # Black Drill Hits (visible inside pads)
             "-f", "#F2F4F8FF", str(f_slk_p),   # White Silkscreen
-            "-f", "#00E5FFFF", str(edge_p),    # Cyan Board Outline
-            "-f", "#111111FF", str(drl_p),     # Black Drill Hits
+            "-f", "#E5C158FF", str(f_cu_p),    # Gold Copper
+            "-f", "#8B5A2BCC", str(f_msk_p),   # Mask openings (bare FR-4 boats visible where F.Cu is empty)
             "-o", str(cam_png),
         ],
         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -427,6 +429,44 @@ def main() -> None:
 
     mockup_3d = create_3d_desktop_mockup(front_enig)
     cv2.imwrite(str(OUT_PREVIEW / "preview_3d_desktop_mockup.png"), mockup_3d)
+
+    # --- GitHub Open Graph Social Preview Card (1280 x 640 px) ---
+    og = np.zeros((640, 1280, 3), dtype=np.uint8)
+    for y in range(640):
+        t = y / 640.0
+        og[y, :] = (int(44 - 16 * t), int(30 - 10 * t), int(14 - 5 * t))  # Deep Prussian navy gradient
+    # Subtle gold hairline border around social card
+    cv2.rectangle(og, (18, 18), (1261, 621), (112, 180, 214), 2)
+    # Place crisp front ENIG board render on the right with soft drop shadow
+    board_card = cv2.resize(front_enig, (660, 528), interpolation=cv2.INTER_AREA)
+    bx0, by0 = 582, 56
+    sh = np.zeros((640, 1280), dtype=np.float32)
+    cv2.rectangle(sh, (bx0 + 10, by0 + 12), (bx0 + 670, by0 + 540), 0.62, -1)
+    sh = cv2.GaussianBlur(sh, (41, 41), 14.0)
+    og = np.clip(og.astype(np.float32) * (1.0 - sh[:, :, None]), 0, 255).astype(np.uint8)
+    og[by0:by0 + 528, bx0:bx0 + 660] = board_card
+    cv2.rectangle(og, (bx0, by0), (bx0 + 660, by0 + 528), (118, 188, 220), 2)
+    # Left typography panel (clean, scannable at feed thumbnail sizes)
+    cv2.putText(og, "PCB ART  |  OPEN HARDWARE", (54, 118), cv2.FONT_HERSHEY_SIMPLEX, 0.72, (124, 194, 228), 2, cv2.LINE_AA)
+    cv2.putText(og, "The Great Wave", (50, 204), cv2.FONT_HERSHEY_SIMPLEX, 1.82, (242, 246, 250), 4, cv2.LINE_AA)
+    cv2.putText(og, "off Kanagawa", (50, 272), cv2.FONT_HERSHEY_SIMPLEX, 1.82, (242, 246, 250), 4, cv2.LINE_AA)
+    cv2.line(og, (54, 304), (480, 304), (112, 180, 214), 2, cv2.LINE_AA)
+    cv2.putText(og, "200 x 160 mm  |  2-Layer FR-4", (54, 356), cv2.FONT_HERSHEY_SIMPLEX, 0.86, (218, 232, 244), 2, cv2.LINE_AA)
+    cv2.putText(og, "Blue Solder Mask  +  ENIG Gold", (54, 398), cv2.FONT_HERSHEY_SIMPLEX, 0.86, (218, 232, 244), 2, cv2.LINE_AA)
+    cv2.putText(og, "White Silkscreen  +  Bare FR-4", (54, 440), cv2.FONT_HERSHEY_SIMPLEX, 0.86, (218, 232, 244), 2, cv2.LINE_AA)
+    # Spec pills at bottom-left
+    pills = ["KiCad 7", "Gerber ZIP", "3D STEP", "Zero Surcharges"]
+    px_cur = 54
+    for pill in pills:
+        (tw, th), _ = cv2.getTextSize(pill, cv2.FONT_HERSHEY_SIMPLEX, 0.56, 2)
+        pw = tw + 22
+        if px_cur + pw > 545:
+            break
+        cv2.rectangle(og, (px_cur, 514), (px_cur + pw, 554), (72, 112, 146), -1)
+        cv2.rectangle(og, (px_cur, 514), (px_cur + pw, 554), (124, 194, 228), 1)
+        cv2.putText(og, pill, (px_cur + 11, 540), cv2.FONT_HERSHEY_SIMPLEX, 0.56, (244, 248, 252), 2, cv2.LINE_AA)
+        px_cur += pw + 10
+    cv2.imwrite(str(OUT_PREVIEW / "social_preview_1280x640.png"), og)
 
     # --- Quantitative DFM / Manufacturability & Cost Audit directly on exported Gerbers ---
     drill_audit = parse_drill_file(drl_p)
@@ -458,9 +498,9 @@ def main() -> None:
 
     # --- Cost / Surcharge Metrics (JLCPCB & PCBWay standard 2-layer rules) ---
     # Exposed ENIG gold area excludes drilled air holes; JLCPCB bills surcharge when Top + Bottom > 30% (200% scale)
-    front_enig_pct = float((cu_b & msk_b & (~drl_b)).mean() * 100.0)
-    back_enig_pct = float((b_cu_b & b_msk_b & (~drl_b)).mean() * 100.0)
-    combined_enig_pct = front_enig_pct + back_enig_pct
+    front_enig_pct = round(float((cu_b & msk_b & (~drl_b)).mean() * 100.0), 2)
+    back_enig_pct = round(float((b_cu_b & b_msk_b & (~drl_b)).mean() * 100.0), 2)
+    combined_enig_pct = round(front_enig_pct + back_enig_pct, 2)
     board_area_m2 = (BOARD_W_MM / 1000.0) * (BOARD_H_MM / 1000.0)
     board_area_cm2 = (BOARD_W_MM / 10.0) * (BOARD_H_MM / 10.0)
     hole_density_per_m2 = float(drill_audit["total_holes"] / board_area_m2)
@@ -507,19 +547,18 @@ def main() -> None:
     g_rep = cv2.cvtColor(rep_resized[:1490, :], cv2.COLOR_BGR2GRAY)
     ssim_val = float(ssim(g_orig, g_rep, data_range=255))
 
-    # --- Side-by-Side Comparison Sheet (Original vs Gerber Replica + 4 Zoomed Detail Pairs!) ---
+    # --- Side-by-Side Comparison Sheet (prepend header ABOVE images so zero top board pixels are clipped!) ---
     def label_img(im: np.ndarray, title: str) -> np.ndarray:
-        res = im.copy()
-        cv2.rectangle(res, (0, 0), (res.shape[1], 48), (15, 22, 30), -1)
-        cv2.putText(res, title, (18, 33), cv2.FONT_HERSHEY_SIMPLEX, 0.95, (235, 240, 245), 2, cv2.LINE_AA)
-        return res
+        bar = np.full((52, im.shape[1], 3), (15, 22, 30), dtype=np.uint8)
+        cv2.putText(bar, title, (18, 35), cv2.FONT_HERSHEY_SIMPLEX, 0.88, (235, 240, 245), 2, cv2.LINE_AA)
+        return np.vstack([bar, im])
 
     o_half = cv2.resize(rect_orig, (1000, 800), interpolation=cv2.INTER_AREA)
     r_half = cv2.resize(rep_resized, (1000, 800), interpolation=cv2.INTER_AREA)
     side_by_side = np.hstack([
         label_img(o_half, "Reference Photo (Perspective Rectified)"),
-        np.full((800, 12, 3), 240, dtype=np.uint8),
-        label_img(r_half, "Gerber-Rendered Replica (200x160mm ENIG Blue + Bottom Completed)"),
+        np.full((852, 12, 3), 240, dtype=np.uint8),
+        label_img(r_half, "Latest Gerber Render (200x160mm ENIG Blue, Foam Collars & Spray)"),
     ])
     cv2.imwrite(str(OUT_PREVIEW / "preview_comparison_side_by_side.png"), side_by_side)
 
@@ -543,7 +582,7 @@ def main() -> None:
         pair = np.hstack([c_o_s, np.full((th, 10, 3), 240, dtype=np.uint8), c_r_s])
         # Pad width to 1800px centered
         bar = np.full((th + 42, 1800, 3), 24, dtype=np.uint8)
-        cv2.putText(bar, f"{title}   [LEFT: Reference Photo  |  RIGHT: Gerber Replica]",
+        cv2.putText(bar, f"{title}   [LEFT: Reference Photo  |  RIGHT: Latest Gerber Render]",
                     (20, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.80, (240, 210, 120), 2, cv2.LINE_AA)
         xo = (1800 - pair.shape[1]) // 2
         bar[42:, xo:xo + pair.shape[1]] = pair
@@ -575,9 +614,9 @@ def main() -> None:
         "cost_optimization_audit": {
             "board_area_cm2": round(board_area_cm2, 1),
             "large_board_surcharge_limit_cm2": 650.0,
-            "front_enig_exposed_pct": round(front_enig_pct, 2),
-            "back_enig_exposed_pct": round(back_enig_pct, 2),
-            "combined_enig_exposed_pct": round(combined_enig_pct, 2),
+            "front_enig_exposed_pct": front_enig_pct,
+            "back_enig_exposed_pct": back_enig_pct,
+            "combined_enig_exposed_pct": combined_enig_pct,
             "enig_surcharge_threshold_pct": 30.0,
             "enig_area_surcharge_free": bool(combined_enig_pct < 30.0),
             "hole_density_per_m2": round(hole_density_per_m2, 1),

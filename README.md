@@ -9,7 +9,7 @@ English | [简体中文](README.zh-CN.md)
 [![Surcharges](https://img.shields.io/badge/JLCPCB%20Extra%20Fees-None-2ea043.svg)](VERIFICATION_REPORT.md)
 [![GitHub Stars](https://img.shields.io/github/stars/iF2007/hokusai-great-wave-off-kanagawa-pcb?style=social)](https://github.com/iF2007/hokusai-great-wave-off-kanagawa-pcb/stargazers)
 
-An open-hardware, 2-layer FR-4 decorative circuit board modeled after Katsushika Hokusai's woodblock print *The Great Wave off Kanagawa* from *Thirty-six Views of Mount Fuji* (富嶽三十六景 神奈川沖浪裏). The board holds zero electronic components and requires no soldering. Four physical PCB layers create the full artwork: deep Prussian blue solder mask, ENIG immersion gold, white silkscreen, and exposed bare FR-4 fiberglass.
+An open-hardware, 2-layer FR-4 decorative circuit board modeled after Katsushika Hokusai's woodblock print *The Great Wave off Kanagawa* from *Thirty-six Views of Mount Fuji* (富嶽三十六景 神奈川沖浪裏). This project is inspired by [this X post by @wiwiiowow](https://x.com/wiwiiowow/status/2136913265804648509). The board holds zero electronic components and requires no soldering. Four physical PCB layers create the full artwork: deep Prussian blue solder mask, ENIG immersion gold, white silkscreen, and exposed bare FR-4 fiberglass.
 
 The repository includes a native KiCad 7 project (importable into Altium Designer and EasyEDA), a factory-ready RS-274X Gerber and Excellon drill ZIP, a 3D STEP model, a full CAM and cost audit in [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md), and the Python pipeline that rebuilds every output file from the reference photo and feature data.
 

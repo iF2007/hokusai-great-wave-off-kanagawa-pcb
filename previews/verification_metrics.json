@@ -1,0 +1,45 @@
+{
+  "gerbv_parse_errors": {},
+  "dfm_audit": {
+    "board_dimensions_mm": [
+      200.0,
+      160.0
+    ],
+    "silkscreen_over_soldermask_overlap_pct": 0.0,
+    "min_copper_to_edge_clearance_mm": 0.847,
+    "drill_concentric_with_copper_pct": 100.0,
+    "bare_fr4_boats_area_mm2": 1200.5,
+    "drill_audit": {
+      "tool_count": 6,
+      "tools_mm": {
+        "T1": 0.45,
+        "T2": 0.5,
+        "T3": 0.75,
+        "T4": 1.0,
+        "T5": 1.25,
+        "T6": 3.2
+      },
+      "hole_counts_by_diam": {
+        "0.450mm": 27,
+        "0.500mm": 31,
+        "0.750mm": 51,
+        "1.000mm": 71,
+        "1.250mm": 150,
+        "3.200mm": 4
+      },
+      "total_holes": 334,
+      "min_drill_mm": 0.45,
+      "max_drill_mm": 3.2,
+      "min_hole_wall_gap_mm": 1.053,
+      "min_edge_clearance_mm": 2.4
+    },
+    "jlcpcb_2layer_standard_pass": true
+  },
+  "visual_fidelity_metrics": {
+    "ssim_grayscale_visible_area": 0.6862,
+    "foreground_recall_at_0.2mm_tol": 0.9049,
+    "foreground_precision_at_0.2mm_tol": 0.9463,
+    "foreground_f1_at_0.2mm_tol": 0.9251,
+    "foreground_pixel_iou": 0.7195
+  }
+}

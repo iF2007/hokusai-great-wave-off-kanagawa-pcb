@@ -2,7 +2,7 @@
 
 # 富嶽三十六景・神奈川沖浪裏 艺术电路板（200 x 160 mm）
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: CC BY-NC-SA 4.0 + PolyForm NC](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0%20%2B%20PolyForm%20NC-d97706.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/iF2007/hokusai-great-wave-off-kanagawa-pcb?label=Release)](https://github.com/iF2007/hokusai-great-wave-off-kanagawa-pcb/releases)
 [![KiCad](https://img.shields.io/badge/KiCad-7.0-314CB0.svg)](kicad/great_wave_200x160.kicad_pcb)
 [![Stackup](https://img.shields.io/badge/PCB-2--Layer%20FR--4%20Blue%20ENIG-1f5a7a.svg)](gerbers/great_wave_200x160_gerber.zip)
@@ -103,7 +103,10 @@
 
 ```text
 .
-├── LICENSE                                    # MIT 开源协议
+├── LICENSE                                    # 非商用双协议说明与商业授权条款
+├── LICENSES/
+│   ├── CC-BY-NC-SA-4.0.txt                    # CC BY-NC-SA 4.0 完整协议（硬件设计与图像）
+│   └── PolyForm-Noncommercial-1.0.0.txt       # PolyForm Noncommercial 1.0.0 完整协议（脚本代码）
 ├── README.md                                  # 英文说明与成本审查（默认）
 ├── README.zh-CN.md                            # 简体中文说明与成本审查
 ├── VERIFICATION_REPORT.md                     # 完整 KiCad、gerbv、DFM 与成本审计报告
@@ -141,6 +144,12 @@ python3 scripts/build_great_wave.py
 python3 scripts/verify_and_render.py
 ```
 
-## 返图交流与开源协议
+## 返图交流与许可协议
 
-如果你实际打样制作了这块电路板，欢迎在 Issue 中分享实物照片或自制底座方案。本仓库的 PCB 工程、Gerber 文件、3D 模型与 Python 脚本均采用 [MIT 协议](LICENSE)开源。
+如果你个人打样制作了这块电路板，欢迎在 Issue 中分享实物照片或实木底座方案。
+
+本仓库仅免费开放用于非商业用途（完整条款见 [LICENSE](LICENSE)）：
+
+- 硬件工程、KiCad 文件、Gerber 制造包、3D STEP 模型、渲染图与文档采用 [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt) 协议：允许个人免费非商用打样与二次创作，公开分发修改版必须署名原作者 `iF2007` 且采用相同的非商用相同方式共享协议。
+- `scripts/` 目录下的 Python 生成与验证脚本采用 [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.txt) 协议，仅限非商业用途使用与修改。
+- 严格禁止未经授权的任何商业用途（包括但不限于在淘宝、闲鱼、Etsy、亚马逊等渠道销售成品电路板、代打样牟利、付费团购或商业周边赠品）。如需商业授权或付费使用，请通过 [GitHub Issues](https://github.com/iF2007/hokusai-great-wave-off-kanagawa-pcb/issues) 或 GitHub 主页 [@iF2007](https://github.com/iF2007) 联系作者。

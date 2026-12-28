@@ -1,21 +1,27 @@
-MIT License
-
 Copyright (c) 2026 iF2007
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This repository is dual-licensed for non-commercial use only. Commercial use requires prior written authorization or a paid commercial license from the copyright holder.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. Hardware design, manufacturing files, 3D models, previews, and documentation
+   Scope: kicad/, gerbers/, exports/, previews/, data/, README.md, README.zh-CN.md, VERIFICATION_REPORT.md
+   License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC-BY-NC-SA-4.0)
+   Full text: LICENSES/CC-BY-NC-SA-4.0.txt
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+   You may download, fabricate for personal non-commercial use, and share non-commercial adaptations provided that you give appropriate credit to iF2007, do not use the material for commercial purposes, and distribute your modified files under the same CC-BY-NC-SA-4.0 license.
+
+2. Build and verification source code
+   Scope: scripts/
+   License: PolyForm Noncommercial License 1.0.0 (PolyForm-Noncommercial-1.0.0)
+   Full text: LICENSES/PolyForm-Noncommercial-1.0.0.txt
+
+   You may use and modify the scripts strictly for permitted non-commercial purposes as defined in PolyForm Noncommercial License 1.0.0.
+
+3. Commercial licensing
+   Any commercial use is strictly prohibited without a separate written commercial license from the copyright holder. Restricted commercial activities include, without limitation:
+   - Manufacturing or reselling physical PCBs, kits, or framed artwork on online marketplaces or in retail stores (including Taobao, Xianyu, Etsy, Amazon, Tindie, or similar channels).
+   - Offering paid fabrication, group-buy, or fulfillment services using these files for profit.
+   - Distributing boards or derivative designs as commercial promotional merchandise or bundled paid products.
+
+   To inquire about commercial licensing or paid authorization, contact the author via GitHub:
+   - Repository issues: https://github.com/iF2007/hokusai-great-wave-off-kanagawa-pcb/issues
+   - GitHub profile: https://github.com/iF2007

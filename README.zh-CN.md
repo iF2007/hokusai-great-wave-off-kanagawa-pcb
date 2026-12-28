@@ -9,7 +9,7 @@
 [![Surcharges](https://img.shields.io/badge/JLCPCB%20Extra%20Fees-None-2ea043.svg)](VERIFICATION_REPORT.md)
 [![GitHub Stars](https://img.shields.io/github/stars/iF2007/hokusai-great-wave-off-kanagawa-pcb?style=social)](https://github.com/iF2007/hokusai-great-wave-off-kanagawa-pcb/stargazers)
 
-这是一个基于葛饰北斋浮世绘《富嶽三十六景 神奈川沖浪裏》（神奈川冲浪里）1:1 复刻的 `200 x 160 mm` 开源双层 FR-4 艺术电路板桌面摆件。板面不含任何电子元器件，无需焊接，仅通过蓝色阻焊油墨、沉金焊盘、白色丝印和裸露 FR-4 玻纤呈现四种物理色阶。
+这是一个基于葛饰北斋浮世绘《富嶽三十六景 神奈川沖浪裏》（神奈川冲浪里）1:1 复刻的 `200 x 160 mm` 开源双层 FR-4 艺术电路板桌面摆件。本项目灵感源自 [@wiwiiowow 的这条 X 帖子](https://x.com/wiwiiowow/status/2136913265804648509)。板面不含任何电子元器件，无需焊接，仅通过蓝色阻焊油墨、沉金焊盘、白色丝印和裸露 FR-4 玻纤呈现四种物理色阶。
 
 仓库提供原生 KiCad 7 工程（支持导入立创EDA 专业版与 Altium Designer）、可直接上传嘉立创或 PCBWay 下单的 RS-274X Gerber 与 Excellon 钻孔压缩包、3D STEP 实体模型、完整 CAM 与降本审计报告 [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md)，以及可从参考图与特征数据完整复现的 Python 脚本。
 

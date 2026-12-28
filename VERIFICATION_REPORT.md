@@ -14,9 +14,8 @@ This report records the CAM parsing, design-for-manufacturing (DFM) checks, fabr
 ## 2. KiCad and gerbv CAM parsing
 
 - `pcbnew.LoadBoard("kicad/great_wave_200x160.kicad_pcb")` passed with 0 errors and 0 warnings.
-- Board bounding box measured `200.100 x 160.100 mm`, matching the `200.000 x 160.000 mm` outline plus the `0.100 mm` `Edge.Cuts` line width.
-- Total footprints: `342` (4 corner M3 pads, 303 wave and sky vias, 27 boat rivet pads, and 8 square SMD pads).
-- Total drawing elements: `1123`.
+- The board bounding box measures `200.100 x 160.100 mm`, matching the `200.000 x 160.000 mm` outline plus the `0.100 mm` `Edge.Cuts` line width.
+- The board contains `342` footprints (4 corner M3 pads, 303 wave and sky vias, 27 boat rivet pads, and 8 square SMD pads) and `1123` drawing elements.
 - `kicad-cli pcb export step` generated [exports/great_wave_200x160.step](exports/great_wave_200x160.step) at `1.600 mm` thickness with 28 outline vertices and all 334 through-holes cut.
 - `gerbv 2.10.0` parsed all 8 exported manufacturing files with 0 errors and exact bounds `X = [0.000, 200.000] mm` and `Y = [-160.000, 0.000] mm`.
 
@@ -45,13 +44,13 @@ All values are measured directly from the 300 DPI `gerbv` layer renders and the 
 | Minimum drill-to-edge clearance | `2.400 mm` | At least `0.500 mm` | PASS |
 | Minimum copper-to-edge clearance | `0.847 mm` | At least `0.300 mm` | PASS |
 | Drill-to-top-copper concentricity | `100.0%` | `100%` | PASS |
-| Drills open on bottom solder mask | `100.0%` | Open for holes above `0.50 mm` | PASS |
+| Drills open on bottom solder mask | `100.0%` | Open for all holes of `0.50 mm` and above | PASS |
 | Minimum back annular ring width | `0.220 mm` | At least `0.130 mm` | PASS |
 | Front silkscreen overlap on `F.Mask` openings | `0.0%` | Under `1.0%` | PASS |
 | Back silkscreen overlap on `B.Mask` openings | `0.0%` | Under `1.0%` | PASS |
-| Exposed bare FR-4 boat area | `1179.57 mm2` (34 boat polygons) | Clear mask openings | PASS |
+| Exposed bare FR-4 boat area | `1179.57 mm²` (34 boat polygons) | Clear mask openings | PASS |
 
-Overall DFM flag: `jlcpcb_2layer_standard_pass = true`.
+The overall DFM check sets `jlcpcb_2layer_standard_pass` to `true`.
 
 ## 4. Fabrication cost surcharge audit
 
@@ -59,26 +58,31 @@ This audit verifies that zero hidden board-house surcharges apply while the fron
 
 | Surcharge rule | Measured value | Surcharge threshold | Status |
 | :--- | :---: | :---: | :---: |
-| Combined two-sided ENIG exposed gold area | `12.13%` (`11.03%` front, `1.11%` back) | Over `30.0%` (200% scale) | Surcharge free |
-| Board area | `320.0 cm2` | Over `650.0 cm2` | Surcharge free |
-| Hole density | `10,437.5 holes/m2` | Over `150,000 holes/m2` | Surcharge free |
+| Combined two-sided ENIG exposed gold area | `12.14%` (`11.03%` front, `1.11%` back) | Over `30.0%` (200% scale) | Surcharge free |
+| Board area | `320.0 cm²` | Over `650.0 cm²` | Surcharge free |
+| Hole density | `10,437.5 holes/m²` | Over `150,000 holes/m²` | Surcharge free |
 | Half-tented holes larger than `0.50 mm` | `0` | Any half-tented large hole risks via-plugging fees | Surcharge free |
 | Free back-side order-number locator (`JLCJLCJLCJLC`) | Present on `B.SilkS` at `(28.0, 152.8) mm` | Avoids `$1.50` to `$2.00` removal fee | Surcharge free |
 | Internal slots, cutouts, or V-cuts | `0` | Any extra slot or panelization cut | Surcharge free |
 
-Overall cost flag: `all_fab_surcharges_avoided = true`.
+The overall cost check sets `all_fab_surcharges_avoided` to `true`.
 
 ## 5. Visual fidelity and revision log
 
-Metrics compare the perspective-rectified reference photo against the `gerbv`-rendered front image across the visible board area outside the bottom wooden stand:
+These metrics compare the perspective-rectified reference photo against the `gerbv`-rendered front image across the visible board area outside the bottom wooden stand:
 
-- Foreground recall at `0.2 mm` tolerance: `90.78%`
-- Foreground precision at `0.2 mm` tolerance: `93.14%`
-- Foreground F1 score at `0.2 mm` tolerance: `91.95%`
-- Grayscale SSIM across unoccluded area: `0.6647`
+| Metric | Value |
+| :--- | :---: |
+| Foreground recall at `0.2 mm` tolerance | `90.78%` |
+| Foreground precision at `0.2 mm` tolerance | `93.14%` |
+| Foreground F1 score at `0.2 mm` tolerance | `91.95%` |
+| Grayscale SSIM across unoccluded area | `0.6647` |
 
 ### Revision history
 
-1. Revision 1 to 2: Removed top-right glare artifacts and replaced them with exact CAD traces. Rebuilt the top-left title cartouche calligraphy using `NotoSerifCJK-SemiBold.ttc` outlines. Added left-margin vertical and horizontal traces next to the cartouche, fixed the bottom-right trace elbow, prevented silkscreen merging in the lower-right wave lines, restored 8 square SMD sky pads, and increased minimum hole wall gap from `0.29 mm` to over `1.00 mm`.
-2. Revision 2 to 3: Added dynamic tangent extension across the occluded bottom stand region (`y = 148.8 mm` to `157.0 mm`) with zero trace crossings. Removed one stray white silkscreen speck in the open water region.
-3. Revision 3 to 4: Added `181` white silkscreen wave-foam collar rings around breaking wave vias and `34` graduated white sea-spray droplets (`0.72 mm` to `0.95 mm` diameter) with `0.0%` mask overlap. Cleared residual glare noise in the bay above Mount Fuji. Opened compact `B.Mask` rings (`drill + 0.44 mm`) on all `334` PTH holes to eliminate half-tented plugging risks while holding combined ENIG gold area at `12.13%`. Unified the `27` boat rivets from `0.45 mm` to `0.50 mm` (reducing total drill tools from `6` to `5`). Added the `JLCJLCJLCJLC` free order-number locator on `B.SilkS` and moved the back caption clear of all drills.
+| Revision | Changes verified |
+| :--- | :--- |
+| Revision 2 | Replaced top-right glare artifacts with CAD traces. Rebuilt top-left title cartouche calligraphy from `NotoSerifCJK-SemiBold.ttc` outlines. Added left-margin traces next to the cartouche, fixed the bottom-right trace elbow, prevented silkscreen merging in lower-right wave lines, restored 8 square SMD sky pads, and raised minimum hole wall spacing from `0.29 mm` to over `1.00 mm`. |
+| Revision 3 | Added dynamic tangent extension across the occluded bottom stand strip (`y = 148.8 mm` to `157.0 mm`) with zero trace crossings. Removed one stray white silkscreen speck in the open water region. |
+| Revision 4 | Added `181` white silkscreen wave-foam collar rings and `34` graduated sea-spray droplets (`0.72 mm` to `0.95 mm`) with `0.0%` mask overlap. Cleared residual glare noise above Mount Fuji. Opened compact `B.Mask` rings (`drill + 0.44 mm`) on all `334` PTH holes while holding combined ENIG gold area at `12.14%`. Unified the `27` boat rivets from `0.45 mm` to `0.50 mm` (reducing drill tools from `6` to `5`). Added the `JLCJLCJLCJLC` free order-number locator on `B.SilkS` and moved the back caption clear of all drills. |
+| Revision 4.1 | Fixed `preview_comparison_side_by_side.png` header bar placement so the top gold border and top M3 corner holes remain unclipped. Corrected `gerbv_cam_inspection.png` layer order so all 334 black drill holes appear centered inside their copper rings. Added `LICENSE` (MIT) and generated `previews/social_preview_1280x640.png` from the latest Gerber render. |

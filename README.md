@@ -2,17 +2,31 @@ English | [简体中文](README.zh-CN.md)
 
 # Hokusai's Great Wave off Kanagawa PCB art (200 x 160 mm)
 
-This repository contains a 2-layer FR-4 decorative circuit board modeled after Katsushika Hokusai's *The Great Wave off Kanagawa* (富嶽三十六景 神奈川沖浪裏). The board carries zero electronic components. It builds four distinct physical colors out of standard PCB fabrication layers: blue solder mask, ENIG immersion gold, white silkscreen, and exposed bare FR-4 fiberglass.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/iF2007/hokusai-great-wave-off-kanagawa-pcb?label=Release)](https://github.com/iF2007/hokusai-great-wave-off-kanagawa-pcb/releases)
+[![KiCad](https://img.shields.io/badge/KiCad-7.0-314CB0.svg)](kicad/great_wave_200x160.kicad_pcb)
+[![Stackup](https://img.shields.io/badge/PCB-2--Layer%20FR--4%20Blue%20ENIG-1f5a7a.svg)](gerbers/great_wave_200x160_gerber.zip)
+[![Surcharges](https://img.shields.io/badge/JLCPCB%20Extra%20Fees-None-2ea043.svg)](VERIFICATION_REPORT.md)
+[![GitHub Stars](https://img.shields.io/github/stars/iF2007/hokusai-great-wave-off-kanagawa-pcb?style=social)](https://github.com/iF2007/hokusai-great-wave-off-kanagawa-pcb/stargazers)
 
-The repository includes a native KiCad 7 project, a factory-ready RS-274X Gerber and Excellon drill archive, a 3D STEP model, a full CAM and cost audit in [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md), and the Python scripts that rebuild every output file from the reference image.
+An open-hardware, 2-layer FR-4 decorative circuit board modeled after Katsushika Hokusai's woodblock print *The Great Wave off Kanagawa* from *Thirty-six Views of Mount Fuji* (富嶽三十六景 神奈川沖浪裏). The board holds zero electronic components and requires no soldering. Four physical PCB layers create the full artwork: deep Prussian blue solder mask, ENIG immersion gold, white silkscreen, and exposed bare FR-4 fiberglass.
+
+The repository includes a native KiCad 7 project (importable into Altium Designer and EasyEDA), a factory-ready RS-274X Gerber and Excellon drill ZIP, a 3D STEP model, a full CAM and cost audit in [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md), and the Python pipeline that rebuilds every output file from the reference photo and feature data.
+
+![Desktop 3D render of the Great Wave PCB](previews/preview_3d_desktop_mockup.png)
+
+## Quick start: order in 60 seconds
+
+1. Download [`gerbers/great_wave_200x160_gerber.zip`](gerbers/great_wave_200x160_gerber.zip) (or grab it from [Releases](https://github.com/iF2007/hokusai-great-wave-off-kanagawa-pcb/releases)).
+2. Upload the ZIP to JLCPCB, PCBWay, or any standard RS-274X fabricator.
+3. Choose 2 layers, `1.6 mm` FR-4, `1 oz` copper, Blue solder mask, White silkscreen, ENIG (`1U"`), Untented vias, and "Specify a Location" for the order number (`$0` on JLCPCB using the back-side `JLCJLCJLCJLC` marker).
+4. Place the finished board in any standard 2 mm slotted wood desktop stand.
 
 ## Visual previews
 
-### Desktop display render (blue solder mask, ENIG gold, white silkscreen, bare FR-4)
-
-![Desktop 3D render](previews/preview_3d_desktop_mockup.png)
-
 ### Front and back renders generated from exported Gerbers via gerbv
+
+Every preview below is rendered at 300 DPI from the actual exported RS-274X Gerber and Excellon drill files via `gerbv 2.10.0`.
 
 | Front (blue solder mask and ENIG gold) | Back (solid copper backing, open PTH rings, free order-number locator) |
 | :---: | :---: |
@@ -20,18 +34,18 @@ The repository includes a native KiCad 7 project, a factory-ready RS-274X Gerber
 
 ### Reference comparison and close-up inspection
 
-![Full board comparison](previews/preview_comparison_side_by_side.png)
-![Close-up comparison](previews/preview_detail_comparison.png)
+![Full board side-by-side comparison](previews/preview_comparison_side_by_side.png)
+![Four-zone close-up comparison](previews/preview_detail_comparison.png)
 
 ### Independent gerbv CAM check and low-cost silver HASL preview
 
-| Multi-layer gerbv CAM check | Same Gerber ordered with lead-free HASL finish |
+| Multi-layer gerbv CAM check (all 334 drills visible) | Same Gerber ordered with lead-free HASL finish |
 | :---: | :---: |
 | ![gerbv CAM view](previews/gerbv_cam_inspection.png) | ![HASL silver render](previews/preview_front_hasl_silver.png) |
 
 ## Four-material layer stackup
 
-Standard 2-layer FR-4 manufacturing produces all four visual materials on the front side:
+Standard 2-layer FR-4 manufacturing produces all four colors on the front side:
 
 | Visual region | PCB layers | Physical appearance |
 | :--- | :--- | :--- |
@@ -42,18 +56,18 @@ Standard 2-layer FR-4 manufacturing produces all four visual materials on the fr
 
 ## Cost optimization review
 
-Every manufacturing cost reduction below preserves the exact front-side appearance. All values come from the exported Gerbers audited against published JLCPCB 2-layer pricing rules.
+Every cost reduction below preserves the exact front-side appearance. All values come from the exported Gerbers audited against published JLCPCB 2-layer pricing rules.
 
 | Cost trigger | Audit result in this board | How the design avoids the fee |
 | :--- | :--- | :--- |
-| ENIG gold area surcharge (billed when top plus bottom exposed gold exceeds 30% on a 200% two-sided scale) | 12.13% combined (11.03% front plus 1.11% back) | Back pads shrink to compact annular rings (`drill + 0.44 mm`, 0.22 mm ring width) while front rings keep full artistic diameter. The board stays 17.87 percentage points below the 30% surcharge threshold. |
+| ENIG gold area surcharge (billed when top plus bottom exposed gold exceeds 30% on a 200% two-sided scale) | 12.14% combined (11.03% front plus 1.11% back) | Back pads shrink to compact annular rings (`drill + 0.44 mm`, 0.22 mm ring width) while front rings keep full artistic diameter. The board stays 17.86 percentage points below the 30% surcharge threshold. |
 | Paid resin or epoxy via plugging for half-tented holes larger than 0.50 mm | 0 half-tented holes (100.0% of all 334 drills have open `B.Mask` pads) | Solder mask cannot reliably tent holes above 0.50 mm on one side without risking ink bleed or CAM holds. Opening compact `B.Mask` rings on the back eliminates via-plugging fees and leaves the front unchanged. |
 | Remove order number fee ($1.50 to $2.00 per order) | `JLCJLCJLCJLC` placed on `B.SilkS` at `(28.0, 152.8) mm` with 0.0% mask overlap | Selecting "Specify a Location" places the factory batch code on the back for $0 and keeps the front artwork clear. |
 | Small drill or multi-pass drill tooling charges | 5 standard metric tools (`0.50, 0.75, 1.00, 1.25, 3.20 mm`), 100% single-pass PTH | Consolidating boat rivets from 0.45 mm to 0.50 mm reduces tool count to 5 and keeps minimum drill size well above the 0.30 mm surcharge floor. |
 | High hole density fee (exceeding 150,000 holes per square meter) | 10,437.5 holes per square meter (334 holes across 0.032 square meters) | Density is 14 times below the surcharge ceiling. Minimum hole wall spacing is 1.003 mm. |
 | Large board fee (above 650 square centimeters or 600 mm length) | 320.0 square centimeters (`200 x 160 mm`) | Board area is less than half the large-board surcharge limit. |
 | Internal routing, slot, or V-cut fees | Zero internal slots, zero V-cuts, single outer CNC profile (`R0.5 mm` corners) | One standard rectangular milling pass cuts the perimeter with no extra tooling charge. |
-| Why 2-layer cannot drop to 1-layer | 2 layers kept intentionally | Single-sided FR-4 lacks plated through-hole barrels, triggers special-process pricing when paired with blue ENIG, removes the back copper plane that gives the exposed FR-4 boats their warm brown tone, and warps more easily at `200 x 160 mm`. |
+| Why 2-layer cannot drop to 1-layer | 2 layers kept intentionally | Single-sided FR-4 lacks plated through-hole barrels and triggers special-process pricing with blue ENIG. Dropping `B.Cu` also removes the warm copper backing behind the bare FR-4 boats and increases board warp at `200 x 160 mm`. |
 
 Additional savings at checkout with zero front visual change:
 
@@ -78,13 +92,20 @@ Upload [`gerbers/great_wave_200x160_gerber.zip`](gerbers/great_wave_200x160_gerb
 | Silkscreen color | White | White |
 | Copper finish | ENIG (`1U"`) | Lead-free HASL |
 | Via covering | Untented (all 334 drills are open PTH pads on both sides) | Untented |
-| Mark on PCB / Order number | Specify a Location (`$0`, uses `JLCJLCJLCJLC` on `B.SilkS`) | Specify a Location (`$0`) |
+| Order number placement | Specify a Location (`$0`, uses `JLCJLCJLCJLC` on `B.SilkS`) | Specify a Location (`$0`) |
 | Confirm production file | Optional | Optional |
+
+## EDA compatibility (KiCad, Altium Designer, EasyEDA)
+
+- KiCad 7 or KiCad 8: open [`kicad/great_wave_200x160.kicad_pro`](kicad/great_wave_200x160.kicad_pro) directly.
+- Altium Designer: open the Import Wizard under the File menu, select KiCad Design Files, and load [`kicad/great_wave_200x160.kicad_pcb`](kicad/great_wave_200x160.kicad_pcb), or import the RS-274X Gerbers directly into CAMtastic.
+- EasyEDA Pro (立创EDA 专业版): import [`kicad/great_wave_200x160.kicad_pcb`](kicad/great_wave_200x160.kicad_pcb) via the built-in KiCad importer.
 
 ## Repository layout
 
 ```text
 .
+├── LICENSE                                    # MIT License
 ├── README.md                                  # English guide and cost review (default)
 ├── README.zh-CN.md                            # Simplified Chinese guide and cost review
 ├── VERIFICATION_REPORT.md                     # Full KiCad, gerbv, DFM, and cost audit
@@ -105,9 +126,9 @@ Upload [`gerbers/great_wave_200x160_gerber.zip`](gerbers/great_wave_200x160_gerb
 │   └── great_wave_200x160.kicad_pcb           # Native KiCad 7 PCB (importable into Altium or EasyEDA)
 ├── exports/
 │   ├── great_wave_200x160.step                # 3D STEP solid model (1.6 mm thick, 334 holes)
-│   ├── great_wave_front.svg                   # Front outline preview
+│   ├── great_wave_front.svg                   # Front multi-layer SVG preview
 │   └── great_wave_assembly.pdf                # 1:1 fabrication drawing
-├── previews/                                  # gerbv renders, comparison sheets, and metrics JSON
+├── previews/                                  # gerbv renders, comparisons, social card, metrics JSON
 ├── data/                                      # Reference photo and audited feature coordinates
 └── scripts/                                   # Reproducible Python build and verification pipeline
 ```
@@ -121,3 +142,7 @@ pip install -r scripts/requirements.txt
 python3 scripts/build_great_wave.py
 python3 scripts/verify_and_render.py
 ```
+
+## Community and license
+
+If you fabricate this board, open an issue with a photo of your finished piece or custom wooden stand. The PCB design files, Gerber outputs, 3D model, and Python scripts are released under the [MIT License](LICENSE).

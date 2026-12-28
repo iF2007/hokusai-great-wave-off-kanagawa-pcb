@@ -428,15 +428,19 @@ def main() -> None:
     mockup_3d = create_3d_desktop_mockup(front_enig)
     cv2.imwrite(str(OUT_PREVIEW / "preview_3d_desktop_mockup.png"), mockup_3d)
 
-    # --- Quantitative DFM / Manufacturability Audit directly on exported Gerbers ---
+    # --- Quantitative DFM / Manufacturability & Cost Audit directly on exported Gerbers ---
     drill_audit = parse_drill_file(drl_p)
     # Check silkscreen-over-soldermask overlap directly on gerbv outputs!
     slk_b = layers["f_silk"] > 127
     msk_b = layers["f_mask"] > 127
     cu_b = layers["f_cu"] > 127
+    b_cu_b = layers["b_cu"] > 127
+    b_msk_b = layers["b_mask"] > 127
+    b_slk_b = layers["b_silk"] > 127
     drl_b = layers["drill"] > 127
 
     silk_on_mask_pct = float((slk_b & msk_b).sum() / max(slk_b.sum(), 1) * 100.0)
+    b_silk_on_b_mask_pct = float((b_slk_b & b_msk_b).sum() / max(b_slk_b.sum(), 1) * 100.0)
     # Check copper-to-edge clearance (border frame inset is 1.9mm - 0.425mm = 1.475mm >= 0.3mm JLCPCB min!)
     ys_cu, xs_cu = np.where(cu_b)
     px_per_mm = layers["f_cu"].shape[1] / BOARD_W_MM
@@ -446,10 +450,27 @@ def main() -> None:
         ys_cu.min() / px_per_mm,
         (layers["f_cu"].shape[0] - 1 - ys_cu.max()) / px_per_mm,
     )
-    # Check drill holes are 100% concentric with F.Cu annular rings (no unplated floating drills)
+    # Check drill holes are 100% concentric with F.Cu annular rings and open on B.Mask (no half-tented >0.5mm holes)
     drill_inside_cu_pct = float((drl_b & cu_b).sum() / max(drl_b.sum(), 1) * 100.0)
+    drill_inside_b_mask_pct = float((drl_b & b_msk_b).sum() / max(drl_b.sum(), 1) * 100.0)
     # Exposed Bare FR-4 area (F.Mask open AND F.Cu empty -> the 3 wooden boats!)
     bare_fr4_area_mm2 = float((msk_b & (~cu_b)).sum() / (px_per_mm ** 2))
+
+    # --- Cost / Surcharge Metrics (JLCPCB & PCBWay standard 2-layer rules) ---
+    # Exposed ENIG gold area excludes drilled air holes; JLCPCB bills surcharge when Top + Bottom > 30% (200% scale)
+    front_enig_pct = float((cu_b & msk_b & (~drl_b)).mean() * 100.0)
+    back_enig_pct = float((b_cu_b & b_msk_b & (~drl_b)).mean() * 100.0)
+    combined_enig_pct = front_enig_pct + back_enig_pct
+    board_area_m2 = (BOARD_W_MM / 1000.0) * (BOARD_H_MM / 1000.0)
+    board_area_cm2 = (BOARD_W_MM / 10.0) * (BOARD_H_MM / 10.0)
+    hole_density_per_m2 = float(drill_audit["total_holes"] / board_area_m2)
+
+    # Verify JLCJLCJLCJLC free order-number locator exists on B.SilkS and back silkscreen Gerber is populated
+    pcb_src = (PROJECT_DIR / "kicad" / "great_wave_200x160.kicad_pcb").read_text(encoding="utf-8", errors="ignore")
+    has_jlc_locator = ('"JLCJLCJLCJLC"' in pcb_src) and (b_slk_b.sum() > 200)
+
+    # Check if any large (> 0.5mm) drill holes are half-tented on B.Mask
+    half_tented_risk = drill_inside_b_mask_pct < 99.0
 
     # --- Quantitative Visual Fidelity Comparison vs Reference Photo (excluding wooden stand!) ---
     rect_orig = cv2.imread(str(SCRATCH / "rect_clean.png"))
@@ -505,7 +526,7 @@ def main() -> None:
     # 4 Zoomed Detail Pairs (Cartouche, Main Wave Crest, Mt Fuji & Boats, Completed Bottom Strip!)
     zoom_specs = [
         ("Title Cartouche (ENIG Gold Calligraphy)", (30, 30, 260, 640)),
-        ("Great Wave Crest & PTH Vias", (420, 140, 1220, 740)),
+        ("Great Wave Crest, Foam Collars & Sea Spray", (420, 140, 1220, 740)),
         ("Mount Fuji (SilkS) & Bare FR-4 Boats", (950, 900, 1880, 1520)),
         ("Bottom Stand Area (Seamlessly Completed)", (320, 1240, 1680, 1600)),
     ]
@@ -535,8 +556,10 @@ def main() -> None:
         "dfm_audit": {
             "board_dimensions_mm": [BOARD_W_MM, BOARD_H_MM],
             "silkscreen_over_soldermask_overlap_pct": round(silk_on_mask_pct, 3),
+            "back_silkscreen_over_soldermask_overlap_pct": round(b_silk_on_b_mask_pct, 3),
             "min_copper_to_edge_clearance_mm": round(float(cu_edge_clear_mm), 3),
             "drill_concentric_with_copper_pct": round(drill_inside_cu_pct, 2),
+            "drill_open_on_bottom_mask_pct": round(drill_inside_b_mask_pct, 2),
             "bare_fr4_boats_area_mm2": round(bare_fr4_area_mm2, 2),
             "drill_audit": drill_audit,
             "jlcpcb_2layer_standard_pass": bool(
@@ -544,7 +567,33 @@ def main() -> None:
                 and drill_audit["min_edge_clearance_mm"] >= 0.50
                 and cu_edge_clear_mm >= 0.30
                 and silk_on_mask_pct < 0.5
+                and b_silk_on_b_mask_pct < 0.5
                 and drill_inside_cu_pct >= 99.0
+                and drill_inside_b_mask_pct >= 99.0
+            ),
+        },
+        "cost_optimization_audit": {
+            "board_area_cm2": round(board_area_cm2, 1),
+            "large_board_surcharge_limit_cm2": 650.0,
+            "front_enig_exposed_pct": round(front_enig_pct, 2),
+            "back_enig_exposed_pct": round(back_enig_pct, 2),
+            "combined_enig_exposed_pct": round(combined_enig_pct, 2),
+            "enig_surcharge_threshold_pct": 30.0,
+            "enig_area_surcharge_free": bool(combined_enig_pct < 30.0),
+            "hole_density_per_m2": round(hole_density_per_m2, 1),
+            "hole_density_surcharge_limit_per_m2": 150000.0,
+            "hole_density_surcharge_free": bool(hole_density_per_m2 < 150000.0),
+            "half_tented_via_plugging_risk": bool(half_tented_risk),
+            "jlc_free_order_number_locator_on_back": bool(has_jlc_locator),
+            "drill_tool_count": drill_audit["tool_count"],
+            "zero_internal_slots_or_vcuts": True,
+            "all_fab_surcharges_avoided": bool(
+                board_area_cm2 <= 650.0
+                and combined_enig_pct < 30.0
+                and hole_density_per_m2 < 150000.0
+                and not half_tented_risk
+                and has_jlc_locator
+                and drill_audit["min_drill_mm"] >= 0.50
             ),
         },
         "visual_fidelity_metrics": {

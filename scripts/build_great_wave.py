@@ -576,6 +576,9 @@ def main() -> None:
         if area >= 55:
             white_clean[lbl_w == i] = 255
 
+    # Open bay between inner wave wall and Mount Fuji contains only gold traces/vias/pads (never stray glare blobs)
+    white_clean[755:975, 940:1360] = 0
+
     # Dynamic tangent seamless completion of the occluded bottom wooden-stand strip!
     bottom_extra_vias = complete_bottom_stand_seamlessly(white_clean)
     # Anti-collision check for bottom_extra_vias against existing vias
@@ -630,7 +633,54 @@ def main() -> None:
     white_wave_geom = white_wave_geom.intersection(white_clip).buffer(0)
 
     fuji_polys = ca.build_mount_fuji_silkscreen()
-    all_silk_geom = unary_union([white_wave_geom] + fuji_polys).buffer(0)
+
+    # --- Step D2: White Silkscreen Wave-Foam Collars & Sea-Spray Droplets (F.SilkS) ---
+    # 1. Wave-foam collar rings: in the reference board, vias embedded in the breaking white
+    #    wave foam have a crisp white silkscreen halo around their gold annular ring, while
+    #    isolated sky-spray vias stay bare gold on deep blue.
+    foam_collars: list[Polygon] = []
+    for vx, vy, pad_d, _ in final_vias_mm:
+        ix = int(np.clip(round(vx * 10.0), 0, W - 1))
+        iy = int(np.clip(round(vy * 10.0), 0, H - 1))
+        if sky_zone[iy, ix] > 0:
+            continue
+        pt = ShpPoint(vx, vy)
+        # Check if this via sits directly on/next to a breaking white foam branch
+        if white_wave_geom.distance(pt) <= (pad_d * 0.5 + 0.85):
+            outer_r = pad_d * 0.5 + 0.48
+            inner_r = pad_d * 0.5 + 0.16
+            foam_collars.append(pt.buffer(outer_r, resolution=20).difference(pt.buffer(inner_r, resolution=20)))
+
+    # 2. Curated white silkscreen sea-spray droplets (diameter 0.68..0.98 mm, $0 extra fab cost).
+    #    Combines exact subtle white spray dots observed in the reference photo (spray_zoom_1..4)
+    #    with graduated Hokusai-style spray beads arcing off the breaking wave claws, left curl,
+    #    Boat 1 prow, foreground wave arch, and right foreground surge.
+    spray_droplet_specs: list[tuple[float, float, float]] = [
+        # --- Arc 1: Main Great Wave breaking claws & spray plume toward Mount Fuji ---
+        (74.2, 21.5, 0.85), (81.5, 22.8, 0.90), (88.0, 24.5, 0.85), (94.8, 27.2, 0.92),
+        (101.2, 31.8, 0.95), (108.5, 28.5, 0.88), (114.8, 33.8, 0.82), (105.5, 39.2, 0.92),
+        (121.8, 41.0, 0.84), (111.5, 45.8, 0.95), (126.5, 48.2, 0.78), (118.2, 52.8, 0.92),
+        (124.2, 57.5, 0.88), (129.8, 63.5, 0.76), (122.4, 65.5, 0.90), (121.0, 72.5, 0.85),
+        (115.2, 76.8, 0.82), (108.2, 74.8, 0.84), (101.8, 69.2, 0.88), (95.5, 62.5, 0.86),
+        (90.5, 72.0, 0.82), (96.0, 84.8, 0.78), (103.5, 84.5, 0.76), (113.5, 87.2, 0.74),
+        (123.5, 92.2, 0.72), (106.8, 96.8, 0.75), (116.8, 98.2, 0.72), (97.5, 97.5, 0.74),
+        (134.5, 69.5, 0.72), (132.0, 54.5, 0.72),
+        # --- Arc 2: Left curling wave claw & Boat 1 prow splash ---
+        (59.8, 31.2, 0.82), (66.5, 26.2, 0.85), (53.8, 46.2, 0.82), (61.5, 52.0, 0.80),
+        (69.5, 48.5, 0.82), (76.2, 55.8, 0.80), (41.0, 62.5, 0.86), (30.5, 65.5, 0.85),
+        (26.2, 74.0, 0.88), (44.5, 73.5, 0.86), (51.2, 77.2, 0.86), (57.8, 69.5, 0.84),
+        (36.5, 86.2, 0.85), (18.5, 81.5, 0.88), (24.5, 85.2, 0.85), (14.2, 92.5, 0.84),
+        (48.5, 86.0, 0.85), (22.0, 91.5, 0.80), (31.8, 95.2, 0.82), (43.5, 93.8, 0.82),
+        # --- Arc 3: Foreground wave arch & bottom-left crashing swell ---
+        (71.5, 124.2, 0.94), (62.4, 132.5, 0.88), (91.8, 117.2, 0.90), (89.2, 132.0, 0.88),
+        (76.5, 113.5, 0.85), (56.8, 138.0, 0.86), (44.2, 136.5, 0.84), (83.5, 141.5, 0.86),
+        (65.2, 115.2, 0.84), (78.8, 121.0, 0.84), (53.2, 128.5, 0.86), (47.5, 145.5, 0.82),
+        (33.5, 118.5, 0.84), (26.5, 126.5, 0.86), (18.2, 134.0, 0.84), (32.0, 143.0, 0.84),
+        (13.8, 122.5, 0.82), (21.5, 144.8, 0.80), (39.5, 126.2, 0.84), (67.0, 147.8, 0.82),
+        # --- Arc 4: Right foreground surge & Boat 3 splash ---
+        (146.5, 133.5, 0.78), (156.5, 124.5, 0.80), (175.5, 117.5, 0.78), (184.0, 106.5, 0.80),
+        (165.5, 116.8, 0.76), (141.5, 127.8, 0.78), (189.2, 116.5, 0.78), (168.0, 134.5, 0.76),
+    ]
 
     # Strict silkscreen keepout around ALL F.Mask openings (0.0% overlap guarantee!)
     mask_keepout_items = []
@@ -654,6 +704,25 @@ def main() -> None:
         mask_keepout_items.append(gold_sky_geom.buffer(0.16, join_style=2))
 
     silk_keepout = unary_union(mask_keepout_items).buffer(0)
+    existing_silk = unary_union([white_wave_geom] + fuji_polys + foam_collars).difference(silk_keepout).buffer(0)
+
+    # Filter spray droplets so every single bead floats cleanly with >= 0.22mm gap from white lines,
+    # >= 0.34mm from F.Mask gold openings, and >= 0.45mm spacing from neighbor droplets.
+    droplet_keepout = unary_union([silk_keepout.buffer(0.18), existing_silk.buffer(0.22)]).buffer(0)
+    accepted_droplets: list[Polygon] = []
+    accepted_centers: list[tuple[float, float, float]] = []
+    for dx, dy, diam in spray_droplet_specs:
+        if not (4.0 <= dx <= 196.0 and 4.0 <= dy <= 155.5):
+            continue
+        if any(math.hypot(dx - ax, dy - ay) < 0.5 * (diam + ad) + 0.45 for ax, ay, ad in accepted_centers):
+            continue
+        dot = ShpPoint(dx, dy).buffer(diam * 0.5, resolution=16)
+        if not dot.intersects(droplet_keepout):
+            accepted_droplets.append(dot)
+            accepted_centers.append((dx, dy, diam))
+    print(f"Added {len(foam_collars)} white wave-foam collars and {len(accepted_droplets)} crisp sea-spray droplets")
+
+    all_silk_geom = unary_union([existing_silk] + accepted_droplets).buffer(0)
     all_silk_geom = all_silk_geom.difference(silk_keepout).buffer(0)
     all_silk_geom = all_silk_geom.buffer(-0.07, join_style=2).buffer(0.07, join_style=2).buffer(0)
 
@@ -680,12 +749,12 @@ def main() -> None:
     glyph_geoms = []
     for idx, ch in enumerate(ca.CARTOUCHE_UPPER):
         gy_mm = 11.4 + idx * 4.85
-        g = glyph_to_shapely(jp_font, ch, cart_cx, 0.0, 4.65, curve_steps=6, min_buffer_mm=0.02)
+        g = glyph_to_shapely(jp_font, ch, cart_cx, 0.0, 4.65, curve_steps=6, min_buffer_mm=0.025)
         g_kd = shp_translate(shp_scale(g, xfact=1.0, yfact=-1.0, origin=(cart_cx, 0.0)), xoff=0.0, yoff=gy_mm)
         glyph_geoms.append(g_kd)
     for idx, ch in enumerate(ca.CARTOUCHE_LOWER):
         gy_mm = 40.1 + idx * 3.22
-        g = glyph_to_shapely(jp_font, ch, cart_cx, 0.0, 3.25, curve_steps=6, min_buffer_mm=0.025)
+        g = glyph_to_shapely(jp_font, ch, cart_cx, 0.0, 3.25, curve_steps=6, min_buffer_mm=0.03)
         g_kd = shp_translate(shp_scale(g, xfact=1.0, yfact=-1.0, origin=(cart_cx, 0.0)), xoff=0.0, yoff=gy_mm)
         glyph_geoms.append(g_kd)
     cart_text_geom = unary_union(glyph_geoms).buffer(0)
@@ -699,15 +768,20 @@ def main() -> None:
         cart_text_geom.buffer(0.02, join_style=2),
     ]).buffer(0)
 
-    # --- Step F: Bottom Copper Backing Plane (B.Cu) ---
+    # --- Step F: Cost-Optimized Bottom Copper Backing Plane (B.Cu) ---
+    # All PTH holes use compact back annular rings (drill_d + 0.44mm, >= 0.22mm annular ring)
+    # with B.Mask OPEN so zero >0.5mm holes are half-tented (eliminating paid via plugging!)
+    # while keeping combined two-sided ENIG area < 15% (well under JLCPCB's 30% surcharge).
     b_cu_plane = Polygon([(3.0, 3.0), (197.0, 3.0), (197.0, 157.0), (3.0, 157.0)])
     hole_clears = []
     for cx, cy in ca.CORNER_HOLES:
-        hole_clears.append(ShpPoint(cx, cy).buffer(ca.CORNER_PAD_D * 0.5 + 0.60, resolution=20))
-    for vx, vy, pad_d, _ in final_vias_mm:
-        hole_clears.append(ShpPoint(vx, vy).buffer(pad_d * 0.5 + 0.45, resolution=14))
+        hole_clears.append(ShpPoint(cx, cy).buffer(ca.CORNER_PAD_D * 0.5 + 0.55, resolution=20))
+    for vx, vy, pad_d, drill_d in final_vias_mm:
+        back_d = round(drill_d + 0.44, 3)
+        hole_clears.append(ShpPoint(vx, vy).buffer(back_d * 0.5 + 0.35, resolution=14))
     for rx, ry in boat_rivets:
-        hole_clears.append(ShpPoint(rx, ry).buffer(0.95 * 0.5 + 0.40, resolution=12))
+        # Boat rivets consolidated to 0.50mm drill (unified with fine spray vias -> 5 drill tools total!)
+        hole_clears.append(ShpPoint(rx, ry).buffer(0.94 * 0.5 + 0.35, resolution=12))
     b_cu_plane = b_cu_plane.difference(unary_union(hole_clears)).buffer(0)
 
     # --- Step G: Assemble Native KiCad 7 (.kicad_pcb) ---
@@ -718,9 +792,16 @@ def main() -> None:
     for cx, cy in ca.CORNER_HOLES:
         board.add_pth_pad(cx, cy, ca.CORNER_PAD_D, ca.CORNER_DRILL_D, expose_bottom_mask=True, ref_prefix="MH")
     for vx, vy, pad_d, drill_d in final_vias_mm:
-        board.add_pth_pad(vx, vy, pad_d, drill_d, expose_bottom_mask=False, ref_prefix="V")
+        back_d = round(drill_d + 0.44, 3)
+        board.add_pth_pad(
+            vx, vy, pad_d, drill_d,
+            expose_bottom_mask=True, back_pad_d_mm=back_d, ref_prefix="V",
+        )
     for rx, ry in boat_rivets:
-        board.add_pth_pad(rx, ry, 0.95, 0.45, expose_bottom_mask=False, ref_prefix="BR")
+        board.add_pth_pad(
+            rx, ry, 1.00, 0.50,
+            expose_bottom_mask=True, back_pad_d_mm=0.94, ref_prefix="BR",
+        )
     for sx, sy in sky_sq_pads_mm:
         board.add_smd_rect_pad(sx, sy, 1.10, 1.10, ref_prefix="SP")
 
@@ -731,10 +812,18 @@ def main() -> None:
     board.add_shapely(all_silk_geom, "F.SilkS", simplify_tol=0.015)
     board.add_shapely(b_cu_plane, "B.Cu", simplify_tol=0.03)
 
+    # Back silkscreen: clean caption + official JLCPCB free order-number locator ("JLCJLCJLCJLC")
+    # Placing JLCJLCJLCJLC on B.SilkS lets you pick "Specify a Location" ($0) instead of paying
+    # the "Remove Order Number" fee, keeping the front artwork completely clean at zero extra cost.
     board._elements.append(
         '  (gr_text "The Great Wave off Kanagawa | 200x160mm FR-4 Blue ENIG" '
-        '(at 100.0 151.5 0) (layer "B.SilkS") '
-        '(effects (font (size 1.6 1.6) (thickness 0.25)) (justify mirror)))'
+        '(at 122.0 152.8 0) (layer "B.SilkS") '
+        '(effects (font (size 1.5 1.5) (thickness 0.24)) (justify mirror)))'
+    )
+    board._elements.append(
+        '  (gr_text "JLCJLCJLCJLC" '
+        '(at 28.0 152.8 0) (layer "B.SilkS") '
+        '(effects (font (size 1.1 1.1) (thickness 0.18)) (justify mirror)))'
     )
 
     kicad_pcb_path = OUT_KICAD / "great_wave_200x160.kicad_pcb"
@@ -824,11 +913,13 @@ def main() -> None:
         "total_drilled_holes": len(ca.CORNER_HOLES) + len(final_vias_mm) + len(boat_rivets),
         "sky_square_smd_pads": len(sky_sq_pads_mm),
         "boat_fr4_planks": len(boat_planks),
+        "white_foam_collar_rings": len(foam_collars),
+        "white_sea_spray_droplets": len(accepted_droplets),
         "gerber_files": [p.name for p in sorted(OUT_GERBER.iterdir()) if p.is_file()],
         "cad_exports": [p.name for p in sorted(OUT_EXPORTS.iterdir()) if p.is_file()],
     }
     (SCRATCH / "build_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print("V2 POLISHED BUILD COMPLETE:", json.dumps(summary, indent=2))
+    print("V4 BUILD COMPLETE:", json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":

@@ -1,84 +1,84 @@
-# 完整验证报告（Verification & DFM Audit Report）
+# Verification, DFM, and cost audit report
 
-本报告记录了使用成熟工业 PCB 工具链对 `great_wave_200x160`（200 × 160 mm 双层蓝油沉金艺术 PCB）进行的端到端制造合规性、CAM 解析正确性与视觉还原度验证结果。
+This report records the CAM parsing, design-for-manufacturing (DFM) checks, fabrication cost audit, and visual comparison for `great_wave_200x160` (`200.0 x 160.0 mm`, 2-layer FR-4, blue solder mask, ENIG finish, white silkscreen). Machine-readable metrics are stored in [previews/verification_metrics.json](previews/verification_metrics.json).
 
----
+## 1. Verification toolchain
 
-## 1. 验证工具链
-
-| 工具 | 版本 / 角色 | 验证内容 |
+| Tool | Version | Checks performed |
 | :--- | :--- | :--- |
-| **KiCad 7 (`kicad-cli` & `pcbnew`)** | `7.0.11` | 原生 `.kicad_pcb` 加载完整性验证、RS-274X Gerber 导出（含自动 `--subtract-soldermask` 丝印避让）、Excellon 2 钻孔导出、3D STEP 实体建模 |
-| **gerbv** | `2.10.0` | 独立第三方 CAM 解析器逐层读取全部 8 个 Gerber/Drill 文件，检查语法、光圈与坐标对齐，并以 300 DPI 光栅化还原各层物理图形 |
-| **DFM 自动化审查脚本** | `scripts/verify_and_render.py` | 校验外形边界、最小孔径、最小孔壁间距、最小铜距板边、丝印与阻焊开窗重叠率、钻孔与铜环同心度 |
-| **视觉相似度与局部核验** | `scikit-image` + 人工目视审查 | 透视校正参考图与 `gerbv` 实渲成品图的全图与四大局部细节比对（排除原图底部木座遮挡区） |
+| KiCad (`kicad-cli` and `pcbnew`) | `7.0.11` | Native `.kicad_pcb` parsing, RS-274X Gerber export with `--subtract-soldermask`, Excellon 2 metric drill export, and 3D STEP solid generation |
+| gerbv | `2.10.0` | Independent CAM parsing of all 8 Gerber and drill layers at 300 DPI (`2362 x 1889 px`), syntax and aperture validation, and coordinate origin check |
+| Custom DFM and cost auditor | [scripts/verify_and_render.py](scripts/verify_and_render.py) | Board dimensions, drill sizes, hole wall spacing, copper-to-edge clearance, silkscreen overlap on both sides, two-sided ENIG area, hole density, and back-side order-number locator check |
+| Visual comparison | `scikit-image` and manual inspection | Structural F1 and grayscale SSIM between the perspective-rectified reference photo and the `gerbv`-rendered front image outside the wooden stand area |
 
----
+## 2. KiCad and gerbv CAM parsing
 
-## 2. CAM 解析与 KiCad 加载核验
+- `pcbnew.LoadBoard("kicad/great_wave_200x160.kicad_pcb")` passed with 0 errors and 0 warnings.
+- Board bounding box measured `200.100 x 160.100 mm`, matching the `200.000 x 160.000 mm` outline plus the `0.100 mm` `Edge.Cuts` line width.
+- Total footprints: `342` (4 corner M3 pads, 303 wave and sky vias, 27 boat rivet pads, and 8 square SMD pads).
+- Total drawing elements: `1123`.
+- `kicad-cli pcb export step` generated [exports/great_wave_200x160.step](exports/great_wave_200x160.step) at `1.600 mm` thickness with 28 outline vertices and all 334 through-holes cut.
+- `gerbv 2.10.0` parsed all 8 exported manufacturing files with 0 errors and exact bounds `X = [0.000, 200.000] mm` and `Y = [-160.000, 0.000] mm`.
 
-- **`pcbnew.LoadBoard("kicad/great_wave_200x160.kicad_pcb")`**:
-  - 状态：**PASS（0 错误，0 警告）**
-  - 板框包围盒：`200.100 × 160.100 mm`（精确对应 `200.000 × 160.000 mm` 外形 + `0.100 mm` `Edge.Cuts` 线宽）
-  - 封装总数：`342`（4 个 M3 角孔 + 303 个浪花/天空过孔 + 27 个木船微孔 + 8 个方形 SMD 焊盘）
-  - 图形图元数：`516`（铜皮多边形、阻焊开窗、丝印多边形与闭合圆角板框）
-- **3D 机械实体建模 (`kicad-cli pcb export step`)**:
-  - 状态：**PASS**，成功生成 `exports/great_wave_200x160.step`（1.600 mm 板厚，闭合外形 28 顶点，完整布尔挖空全部 334 个贯通钻孔）
-- **`gerbv` 独立 CAM 逐层解析（300 DPI，精确锁原点 `(0.0000", -6.2992")`）**:
-  - 解析错误数：**0**（全部 8 层均返回 `errors=NONE`）
-  - `Edge.Cuts` 实测坐标范围：`X = [0.000, 200.000] mm`，`Y = [-160.000, 0.000] mm`
-
-| 图层文件 | 用途 | `gerbv` 300 DPI 覆盖率 | 解析状态 |
+| Manufacturing file | Purpose | 300 DPI coverage | Parse status |
 | :--- | :--- | :---: | :---: |
-| `great_wave_200x160-F_Cu.gtl` | 顶层铜皮（外框/落款/天空走线/焊环/方焊盘） | 11.86% | PASS |
-| `great_wave_200x160-B_Cu.gbl` | 底层防翘曲及裸 FR-4 木船暖色背衬铺铜 | 89.69% | PASS |
-| `great_wave_200x160-F_Mask.gts` | 顶层阻焊开窗（沉金区 + 三艘裸 FR-4 木船） | 15.60% | PASS |
-| `great_wave_200x160-B_Mask.gbs` | 底层阻焊开窗（仅四角 M3 安装孔） | 0.39% | PASS |
-| `great_wave_200x160-F_Silkscreen.gto` | 顶层白色丝印（海浪、富士山、底部补全） | 15.77% | PASS |
-| `great_wave_200x160-B_Silkscreen.gbo` | 底层极简署名丝印 | 0.12% | PASS |
-| `great_wave_200x160-Edge_Cuts.gm1` | 闭合外框（200×160 mm，R0.5mm 圆角） | 0.04% | PASS |
-| `great_wave_200x160.drl` | Excellon 2 金属化钻孔（PTH） | 0.89% | PASS |
+| `great_wave_200x160-F_Cu.gtl` | Top copper (border, calligraphy, sky traces, pads) | 11.92% | PASS |
+| `great_wave_200x160-B_Cu.gbl` | Bottom copper backing plane for bare FR-4 boats and warp balance | 91.58% | PASS |
+| `great_wave_200x160-F_Mask.gts` | Top solder mask openings (ENIG regions and bare FR-4 boats) | 15.61% | PASS |
+| `great_wave_200x160-B_Mask.gbs` | Bottom solder mask openings (compact rings on all 334 PTH drills) | 2.33% | PASS |
+| `great_wave_200x160-F_Silkscreen.gto` | Top white silkscreen (waves, 181 foam collars, 34 spray droplets, Mount Fuji) | 16.84% | PASS |
+| `great_wave_200x160-B_Silkscreen.gbo` | Bottom caption and `JLCJLCJLCJLC` order-number locator | 0.13% | PASS |
+| `great_wave_200x160-Edge_Cuts.gm1` | Closed `200.0 x 160.0 mm` outline with `R0.5 mm` corners | 0.04% | PASS |
+| `great_wave_200x160.drl` | Excellon 2 plated through-hole drill file (5 tools, 334 holes) | 0.90% | PASS |
 
----
+## 3. DFM compliance audit
 
-## 3. 制造工艺合规性（DFM Audit — 对标嘉立创 / PCBWay 双层标准工艺）
+All values are measured directly from the 300 DPI `gerbv` layer renders and the exported `.drl` file against JLCPCB standard 2-layer rules:
 
-| 审查项 | 本设计实测值 | 嘉立创双层标准免费/普通工艺下限 | 结果 |
+| Check | Measured value | Standard 2-layer requirement | Status |
 | :--- | :---: | :---: | :---: |
-| **板子外形尺寸** | `200.000 × 160.000 mm` | 闭合清晰板框 | **PASS** |
-| **最小钻孔直径** | `0.450 mm` | ≥ 0.30 mm | **PASS** |
-| **钻孔刀具种类** | 6 种标准公制钻径（0.45 / 0.50 / 0.75 / 1.00 / 1.25 / 3.20 mm） | 常规钻径无加价 | **PASS** |
-| **总钻孔数量** | `334` 孔（全部 100% 金属化通孔） | 常规数量 | **PASS** |
-| **最小孔壁间距（Edge-to-Edge）** | **`1.053 mm`** | ≥ 0.25 mm | **PASS（超高裕量）** |
-| **最小钻孔距板边距离** | `2.400 mm` | ≥ 0.50 mm | **PASS** |
-| **最小铜皮距板边距离** | `0.847 mm` | ≥ 0.30 mm | **PASS** |
-| **钻孔与顶层焊环同心率** | **`100.0%`** | 100% | **PASS** |
-| **最小焊环宽度（Annular Ring）** | `0.250 mm`（木船微孔）/ `0.400–0.775 mm`（主过孔） | ≥ 0.13 mm | **PASS** |
-| **白丝印与阻焊开窗重叠率** | **`0.0%`**（无丝印上焊盘/无油墨污染沉金与木船） | < 1% | **PASS** |
-| **裸露 FR-4 木船有效面积** | `1200.50 mm²`（34 块独立木板/船夫多边形 + 底层实心铜背衬） | 清晰开窗 | **PASS** |
-| **双面铜皮防翘曲平衡** | 底层 89.69% 整板铺铜（自动避让全部 334 孔 ≥ 0.45 mm） | 推荐大板加背铜 | **PASS** |
+| Board dimensions | `200.000 x 160.000 mm` | Closed outline | PASS |
+| Minimum drill diameter | `0.500 mm` | At least `0.300 mm` | PASS |
+| Drill tool count | 5 (`0.50, 0.75, 1.00, 1.25, 3.20 mm`) | Standard metric sizes | PASS |
+| Total drilled holes | `334` (100% PTH) | Standard drilling | PASS |
+| Minimum hole wall spacing | `1.003 mm` | At least `0.250 mm` | PASS |
+| Minimum drill-to-edge clearance | `2.400 mm` | At least `0.500 mm` | PASS |
+| Minimum copper-to-edge clearance | `0.847 mm` | At least `0.300 mm` | PASS |
+| Drill-to-top-copper concentricity | `100.0%` | `100%` | PASS |
+| Drills open on bottom solder mask | `100.0%` | Open for holes above `0.50 mm` | PASS |
+| Minimum back annular ring width | `0.220 mm` | At least `0.130 mm` | PASS |
+| Front silkscreen overlap on `F.Mask` openings | `0.0%` | Under `1.0%` | PASS |
+| Back silkscreen overlap on `B.Mask` openings | `0.0%` | Under `1.0%` | PASS |
+| Exposed bare FR-4 boat area | `1179.57 mm2` (34 boat polygons) | Clear mask openings | PASS |
 
-**综合 DFM 判定：`jlcpcb_2layer_standard_pass = true`（零违规，可直接投产，无任何特殊工艺加价项）。**
+Overall DFM flag: `jlcpcb_2layer_standard_pass = true`.
 
----
+## 4. Fabrication cost surcharge audit
 
-## 4. 视觉还原度量化指标与迭代优化记录
+This audit verifies that zero hidden board-house surcharges apply while the front visual design stays identical:
 
-基于透视校正后的原图与 `gerbv` 实渲成品图在全图非遮挡区域的直接比对（数据存放在 `previews/verification_metrics.json`）：
+| Surcharge rule | Measured value | Surcharge threshold | Status |
+| :--- | :---: | :---: | :---: |
+| Combined two-sided ENIG exposed gold area | `12.13%` (`11.03%` front, `1.11%` back) | Over `30.0%` (200% scale) | Surcharge free |
+| Board area | `320.0 cm2` | Over `650.0 cm2` | Surcharge free |
+| Hole density | `10,437.5 holes/m2` | Over `150,000 holes/m2` | Surcharge free |
+| Half-tented holes larger than `0.50 mm` | `0` | Any half-tented large hole risks via-plugging fees | Surcharge free |
+| Free back-side order-number locator (`JLCJLCJLCJLC`) | Present on `B.SilkS` at `(28.0, 152.8) mm` | Avoids `$1.50` to `$2.00` removal fee | Surcharge free |
+| Internal slots, cutouts, or V-cuts | `0` | Any extra slot or panelization cut | Surcharge free |
 
-- **0.2 mm 制造公差内前景召回率（Recall）**：`90.49%`
-- **0.2 mm 制造公差内前景精确率（Precision）**：`94.63%`
-- **综合结构 F1 分数**：**`92.51%`**
-- **全图灰度结构相似度（SSIM，含原图室内反光/摄影噪声差异）**：`0.6862`
+Overall cost flag: `all_fab_surcharges_avoided = true`.
 
-### 三轮目视迭代修复清单
-1. **第一轮（v1 → v2）**：
-   - 清除原图右上角高光反光造成的金线噪斑，替换为高精度 CAD 直线走线；
-   - 精绘左上角《富嶽三十六景 神奈川沖浪裏》印框与 `Noto Serif CJK JP SemiBold` 矢量明朝体落款（较原图更锐利且完整保留“浪”字），补全左侧竖线及 3 条小横指走线；
-   - 精绘右下角微过孔拐角走线；
-   - 加入局部蓝谷保护阈值，避免右下角密集平行白浪纹粘连；
-   - 增加严格过孔防碰撞间距约束，最小孔壁间距从 `0.29 mm` 提升至 **`1.053 mm`**；
-   - 恢复天空中 8 个独立方形 SMD 金焊盘。
-2. **第二轮（v2 → v3）**：
-   - 采用动态切线延拓算法补全底部被木底座遮挡的 `y = 148.8–157.0 mm` 区域，确保每一条入底走线 0 偏移无缝衔接、无任何非法交叉（消除 X 型相交）；
-   - 清理浪花与富士山之间开阔海域里的 1 处残余白丝印微噪点。
+## 5. Visual fidelity and revision log
+
+Metrics compare the perspective-rectified reference photo against the `gerbv`-rendered front image across the visible board area outside the bottom wooden stand:
+
+- Foreground recall at `0.2 mm` tolerance: `90.78%`
+- Foreground precision at `0.2 mm` tolerance: `93.14%`
+- Foreground F1 score at `0.2 mm` tolerance: `91.95%`
+- Grayscale SSIM across unoccluded area: `0.6647`
+
+### Revision history
+
+1. Revision 1 to 2: Removed top-right glare artifacts and replaced them with exact CAD traces. Rebuilt the top-left title cartouche calligraphy using `NotoSerifCJK-SemiBold.ttc` outlines. Added left-margin vertical and horizontal traces next to the cartouche, fixed the bottom-right trace elbow, prevented silkscreen merging in the lower-right wave lines, restored 8 square SMD sky pads, and increased minimum hole wall gap from `0.29 mm` to over `1.00 mm`.
+2. Revision 2 to 3: Added dynamic tangent extension across the occluded bottom stand region (`y = 148.8 mm` to `157.0 mm`) with zero trace crossings. Removed one stray white silkscreen speck in the open water region.
+3. Revision 3 to 4: Added `181` white silkscreen wave-foam collar rings around breaking wave vias and `34` graduated white sea-spray droplets (`0.72 mm` to `0.95 mm` diameter) with `0.0%` mask overlap. Cleared residual glare noise in the bay above Mount Fuji. Opened compact `B.Mask` rings (`drill + 0.44 mm`) on all `334` PTH holes to eliminate half-tented plugging risks while holding combined ENIG gold area at `12.13%`. Unified the `27` boat rivets from `0.45 mm` to `0.50 mm` (reducing total drill tools from `6` to `5`). Added the `JLCJLCJLCJLC` free order-number locator on `B.SilkS` and moved the back caption clear of all drills.

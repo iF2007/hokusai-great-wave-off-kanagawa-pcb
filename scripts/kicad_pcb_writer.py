@@ -180,13 +180,20 @@ class KiCadBoard:
         cy: float,
         pad_d_mm: float,
         drill_d_mm: float,
-        expose_bottom_mask: bool = False,
+        expose_bottom_mask: bool = True,
+        back_pad_d_mm: float | None = None,
         mask_margin_mm: float = 0.05,
         ref_prefix: str = "V",
     ) -> None:
-        """Add a Plated Through-Hole pad with exposed ENIG top ring (and optional bottom mask)."""
+        """Add a Plated Through-Hole pad with exposed ENIG top ring and cost-optimized bottom mask.
+
+        When back_pad_d_mm < pad_d_mm, the through-hole pad uses back_pad_d_mm on *.Cu/*.Mask
+        (keeping total two-sided ENIG gold area low and avoiding half-tented >0.5mm hole plugging
+        surcharges), while exact full-size front rings are placed on F.Cu and F.Mask.
+        """
         self._fp_counter += 1
         layers = '"*.Cu" "*.Mask"' if expose_bottom_mask else '"*.Cu" "F.Mask"'
+        core_d = back_pad_d_mm if (back_pad_d_mm is not None and back_pad_d_mm < pad_d_mm) else pad_d_mm
         self._elements.append(
             f'  (footprint "GreatWave:PTH_Pad" (layer "F.Cu") (tstamp {_uid()})\n'
             f'    (at {cx:.4f} {cy:.4f})\n'
@@ -194,11 +201,14 @@ class KiCadBoard:
             f'      (effects (font (size 0.5 0.5) (thickness 0.1))))\n'
             f'    (fp_text value "" (at 0 0) (layer "F.Fab") hide\n'
             f'      (effects (font (size 0.5 0.5) (thickness 0.1))))\n'
-            f'    (pad "1" thru_hole circle (at 0 0) (size {pad_d_mm:.4f} {pad_d_mm:.4f}) '
+            f'    (pad "1" thru_hole circle (at 0 0) (size {core_d:.4f} {core_d:.4f}) '
             f'(drill {drill_d_mm:.4f}) (layers {layers}) '
             f'(solder_mask_margin {mask_margin_mm:.4f}) (tstamp {_uid()}))\n'
             f'  )'
         )
+        if core_d < pad_d_mm:
+            self.add_circle_fill(cx, cy, pad_d_mm * 0.5, "F.Cu")
+            self.add_circle_fill(cx, cy, pad_d_mm * 0.5 + mask_margin_mm, "F.Mask")
 
     def add_smd_rect_pad(
         self,

@@ -1,100 +1,120 @@
-# 富嶽三十六景・神奈川沖浪裏 — PCB 艺术摆件复刻工程（200 × 160 mm）
+English | [简体中文](README.zh-CN.md)
 
-将葛饰北斋经典浮世绘《富嶽三十六景 神奈川沖浪裏》1:1 复刻为标准双层 FR-4 艺术电路板桌面摆件。
-本仓库包含**原生 KiCad 7 工程**、**可直接上传板厂一键打样的标准 Gerber + Excellon 钻孔压缩包**、**3D STEP 机械模型**、**独立 CAM 工具链（KiCad + gerbv）完整验证报告**，以及 100% 可复现的 Python 矢量重建脚本。
+# Hokusai's Great Wave off Kanagawa PCB art (200 x 160 mm)
 
----
+This repository contains a 2-layer FR-4 decorative circuit board modeled after Katsushika Hokusai's *The Great Wave off Kanagawa* (富嶽三十六景 神奈川沖浪裏). The board carries zero electronic components. It builds four distinct physical colors out of standard PCB fabrication layers: blue solder mask, ENIG immersion gold, white silkscreen, and exposed bare FR-4 fiberglass.
 
-## 复刻效果预览
+The repository includes a native KiCad 7 project, a factory-ready RS-274X Gerber and Excellon drill archive, a 3D STEP model, a full CAM and cost audit in [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md), and the Python scripts that rebuild every output file from the reference image.
 
-### 1. 桌面实景 3D 渲染预览（蓝油 + 沉金 ENIG + 白丝印 + 裸 FR-4 木船）
-![3D Desktop Mockup](previews/preview_3d_desktop_mockup.png)
+## Visual previews
 
-### 2. 正反面制造层直出渲染（由 `gerbv` 解析实际 Gerber/Drill 图层合成）
-| 正面（蓝油沉金 ENIG） | 背面（蓝油背衬铺铜 + 四角沉金孔） |
+### Desktop display render (blue solder mask, ENIG gold, white silkscreen, bare FR-4)
+
+![Desktop 3D render](previews/preview_3d_desktop_mockup.png)
+
+### Front and back renders generated from exported Gerbers via gerbv
+
+| Front (blue solder mask and ENIG gold) | Back (solid copper backing, open PTH rings, free order-number locator) |
 | :---: | :---: |
-| ![Front ENIG](previews/preview_front_enig_blue.png) | ![Back Blue](previews/preview_back_blue.png) |
+| ![Front ENIG render](previews/preview_front_enig_blue.png) | ![Back render](previews/preview_back_blue.png) |
 
-### 3. 原图校正对比 & 四大局部细节核验（含底部木底座遮挡区域无缝补全）
-![Side by Side](previews/preview_comparison_side_by_side.png)
-![Detail Comparison](previews/preview_detail_comparison.png)
+### Reference comparison and close-up inspection
 
-### 4. 独立 CAM（`gerbv`）多图层校验图 & 低成本喷锡银色平替效果
-| `gerbv` CAM 图层叠加检查 | 同一份 Gerber 改选无铅喷锡（HASL）效果 |
+![Full board comparison](previews/preview_comparison_side_by_side.png)
+![Close-up comparison](previews/preview_detail_comparison.png)
+
+### Independent gerbv CAM check and low-cost silver HASL preview
+
+| Multi-layer gerbv CAM check | Same Gerber ordered with lead-free HASL finish |
 | :---: | :---: |
-| ![gerbv CAM](previews/gerbv_cam_inspection.png) | ![HASL Silver](previews/preview_front_hasl_silver.png) |
+| ![gerbv CAM view](previews/gerbv_cam_inspection.png) | ![HASL silver render](previews/preview_front_hasl_silver.png) |
 
----
+## Four-material layer stackup
 
-## 四色物理层叠设计原理
+Standard 2-layer FR-4 manufacturing produces all four visual materials on the front side:
 
-本设计无任何电子元器件，利用双层标准 FR-4 PCB 工艺实现 4 种天然物理视觉材质：
-
-| 视觉元素 | PCB 物理图层组合 | 实际成品质感 |
+| Visual region | PCB layers | Physical appearance |
 | :--- | :--- | :--- |
-| **深蓝海洋与天空** | `F.Mask` 覆盖 + `F.Cu` 无铜 | 深邃沉稳的普鲁士蓝油底色 |
-| **金色外框、落款《富嶽三十六景 神奈川沖浪裏》、天空走线、334 个过孔焊环、方形焊盘** | `F.Cu` 铜皮 + `F.Mask` 开窗 + **ENIG 沉金** | 镜面光泽淡金色（若改选喷锡则为亮银色） |
-| **大浪白沫、浪花分支、富士山雪顶与水纹、补全底部浪线** | `F.SilkS` 白色丝印（已自动避让所有开窗，重叠率 **0.0%**） | 哑光亮白色 |
-| **三艘木质押送船 & 船夫剪影** | `F.Mask` 开窗 + `F.Cu` 无铜 + `B.Cu` 实心铺铜背衬 | 半透 FR-4 玻纤基材透出底层铜色，呈现自然暖棕木质感；船身点缀 27 个 0.45mm 镀金微孔 |
+| Ocean and sky background | Closed `F.Mask` with empty `F.Cu` | Deep Prussian blue solder mask |
+| Outer border, title cartouche (`富嶽三十六景 神奈川沖浪裏`), sky traces, 334 plated through-hole rings, and 8 square pads | `F.Cu` copper with open `F.Mask` and ENIG finish | Reflective pale gold (or bright silver when ordered with lead-free HASL) |
+| Wave crests, 181 foam collar rings, 34 sea-spray droplets, Mount Fuji snow cap, and completed bottom waves | `F.SilkS` white ink with 0.0% overlap over `F.Mask` openings | Matte opaque white |
+| Three wooden fishing boats and oarsmen | Open `F.Mask` with empty `F.Cu`, backed by a 91.58% solid `B.Cu` plane | Warm brown fiberglass backed by solid copper, accented with 27 gold-plated 0.50 mm rivets |
 
----
+## Cost optimization review
 
-## 板厂一键下单参数清单（嘉立创 / JLCPCB / PCBWay 等通用）
+Every manufacturing cost reduction below preserves the exact front-side appearance. All values come from the exported Gerbers audited against published JLCPCB 2-layer pricing rules.
 
-直接上传压缩包：**[`gerbers/great_wave_200x160_gerber.zip`](gerbers/great_wave_200x160_gerber.zip)**
-
-| 下单选项 | 推荐配置（100% 还原原图） | 低成本平替配置 |
+| Cost trigger | Audit result in this board | How the design avoids the fee |
 | :--- | :--- | :--- |
-| **板材类型** | FR-4 | FR-4 |
-| **层数** | 2 层（双面板） | 2 层（双面板） |
-| **外形尺寸** | **200.0 × 160.0 mm**（自动识别） | 200.0 × 160.0 mm |
-| **板厚** | **1.6 mm**（标准最划算；若木底座卡槽较宽也可选 2.0 mm） | 1.6 mm |
-| **阻焊颜色** | **蓝色（Blue）** | 蓝色（Blue） |
-| **字符/丝印颜色** | **白色（White）** | 白色（White） |
-| **表面处理** | **沉金（ENIG, 1U"）** | **无铅喷锡（LeadFree HASL）**（同份 Gerber，金属部分变亮银色） |
-| **过孔盖油** | **过孔开窗**（注意：本板已用标准通孔焊盘定义，自动保证正面开窗、背面盖油） | 同左 |
-| **客编位置** | **不加客编**（或“指定加在背面”，避免破坏正面画面！） | 同左 |
-| **底座配件** | 电商采购现成“胡桃木/实木 2mm 卡槽摆件底座”（约 ¥5–10） | 同左 |
+| ENIG gold area surcharge (billed when top plus bottom exposed gold exceeds 30% on a 200% two-sided scale) | 12.13% combined (11.03% front plus 1.11% back) | Back pads shrink to compact annular rings (`drill + 0.44 mm`, 0.22 mm ring width) while front rings keep full artistic diameter. The board stays 17.87 percentage points below the 30% surcharge threshold. |
+| Paid resin or epoxy via plugging for half-tented holes larger than 0.50 mm | 0 half-tented holes (100.0% of all 334 drills have open `B.Mask` pads) | Solder mask cannot reliably tent holes above 0.50 mm on one side without risking ink bleed or CAM holds. Opening compact `B.Mask` rings on the back eliminates via-plugging fees and leaves the front unchanged. |
+| Remove order number fee ($1.50 to $2.00 per order) | `JLCJLCJLCJLC` placed on `B.SilkS` at `(28.0, 152.8) mm` with 0.0% mask overlap | Selecting "Specify a Location" places the factory batch code on the back for $0 and keeps the front artwork clear. |
+| Small drill or multi-pass drill tooling charges | 5 standard metric tools (`0.50, 0.75, 1.00, 1.25, 3.20 mm`), 100% single-pass PTH | Consolidating boat rivets from 0.45 mm to 0.50 mm reduces tool count to 5 and keeps minimum drill size well above the 0.30 mm surcharge floor. |
+| High hole density fee (exceeding 150,000 holes per square meter) | 10,437.5 holes per square meter (334 holes across 0.032 square meters) | Density is 14 times below the surcharge ceiling. Minimum hole wall spacing is 1.003 mm. |
+| Large board fee (above 650 square centimeters or 600 mm length) | 320.0 square centimeters (`200 x 160 mm`) | Board area is less than half the large-board surcharge limit. |
+| Internal routing, slot, or V-cut fees | Zero internal slots, zero V-cuts, single outer CNC profile (`R0.5 mm` corners) | One standard rectangular milling pass cuts the perimeter with no extra tooling charge. |
+| Why 2-layer cannot drop to 1-layer | 2 layers kept intentionally | Single-sided FR-4 lacks plated through-hole barrels, triggers special-process pricing when paired with blue ENIG, removes the back copper plane that gives the exposed FR-4 boats their warm brown tone, and warps more easily at `200 x 160 mm`. |
 
-> **特别提醒**：在嘉立创下单时务必勾选 **“不加客编（移除客编）”** 或备注将生产批次号印在 **背面（Bottom）**，以免正面蓝油画面被印上板厂编号！
+Additional savings at checkout with zero front visual change:
 
----
+- Choose `1.6 mm` board thickness instead of `2.0 mm` and pair with a standard 2 mm slotted wood desktop stand.
+- Choose `1 oz` copper weight and `1U"` ENIG gold thickness instead of `2U"`.
+- Order as a single PCB instead of a panelized array.
+- Skip optional paid flying-probe electrical testing if the fabricator offers an opt-out, because the board contains zero electrical nets.
+- If you want a lower-cost silver variant using the exact same Gerber archive, switch the copper finish from ENIG to lead-free HASL.
 
-## 仓库目录结构
+## Ordering parameters
+
+Upload [`gerbers/great_wave_200x160_gerber.zip`](gerbers/great_wave_200x160_gerber.zip) to JLCPCB, PCBWay, or any standard RS-274X PCB fabricator and select these options:
+
+| Setting | Reference match (lowest cost for blue and gold) | Lower-cost silver option |
+| :--- | :--- | :--- |
+| Base material | FR-4 | FR-4 |
+| Layers | 2 | 2 |
+| Dimensions | `200.0 x 160.0 mm` (auto-detected) | `200.0 x 160.0 mm` |
+| Thickness | `1.6 mm` | `1.6 mm` |
+| Copper weight | `1 oz` | `1 oz` |
+| Solder mask color | Blue | Blue |
+| Silkscreen color | White | White |
+| Copper finish | ENIG (`1U"`) | Lead-free HASL |
+| Via covering | Untented (all 334 drills are open PTH pads on both sides) | Untented |
+| Mark on PCB / Order number | Specify a Location (`$0`, uses `JLCJLCJLCJLC` on `B.SilkS`) | Specify a Location (`$0`) |
+| Confirm production file | Optional | Optional |
+
+## Repository layout
 
 ```text
 .
-├── README.md                                  # 项目说明与下单指南
-├── VERIFICATION_REPORT.md                     # 完整工具链验证与 DFM 审查报告
+├── README.md                                  # English guide and cost review (default)
+├── README.zh-CN.md                            # Simplified Chinese guide and cost review
+├── VERIFICATION_REPORT.md                     # Full KiCad, gerbv, DFM, and cost audit
 ├── gerbers/
-│   ├── great_wave_200x160_gerber.zip          # ★ 可直接上传板厂下单的完整制造包
-│   ├── great_wave_200x160-F_Cu.gtl            # 顶层铜皮
-│   ├── great_wave_200x160-B_Cu.gbl            # 底层实心防翘曲与木船背衬铺铜
-│   ├── great_wave_200x160-F_Mask.gts          # 顶层阻焊开窗（沉金区 + 裸 FR-4 木船）
-│   ├── great_wave_200x160-B_Mask.gbs          # 底层阻焊开窗（仅四角 M3 安装孔）
-│   ├── great_wave_200x160-F_Silkscreen.gto    # 顶层白色丝印
-│   ├── great_wave_200x160-B_Silkscreen.gbo    # 底层极简署名丝印
-│   ├── great_wave_200x160-Edge_Cuts.gm1       # 200×160 mm（R0.5mm 圆角）闭合板框
-│   ├── great_wave_200x160.drl                 # Excellon 2 公制钻孔文件（6 种钻径，334 孔）
-│   ├── great_wave_200x160-drl_map.pdf         # 钻孔分布图 PDF
-│   └── great_wave_200x160-job.gbrjob          # Gerber X2 工艺元数据
+│   ├── great_wave_200x160_gerber.zip          # Ready-to-order Gerber and drill package
+│   ├── great_wave_200x160-F_Cu.gtl            # Top copper
+│   ├── great_wave_200x160-B_Cu.gbl            # Bottom copper backing plane (91.58%)
+│   ├── great_wave_200x160-F_Mask.gts          # Top solder mask openings (gold and bare FR-4 boats)
+│   ├── great_wave_200x160-B_Mask.gbs          # Bottom solder mask openings (compact PTH rings)
+│   ├── great_wave_200x160-F_Silkscreen.gto    # Top white silkscreen (waves, collars, spray, Fuji)
+│   ├── great_wave_200x160-B_Silkscreen.gbo    # Bottom caption and JLCJLCJLCJLC locator
+│   ├── great_wave_200x160-Edge_Cuts.gm1       # Closed 200 x 160 mm outline (R0.5 mm corners)
+│   ├── great_wave_200x160.drl                 # Excellon 2 metric drill file (5 tools, 334 holes)
+│   ├── great_wave_200x160-drl_map.pdf         # Drill distribution map
+│   └── great_wave_200x160-job.gbrjob          # Gerber X2 job metadata
 ├── kicad/
-│   ├── great_wave_200x160.kicad_pro           # KiCad 7 工程文件
-│   └── great_wave_200x160.kicad_pcb           # 原生 KiCad 7 PCB 文件（可转导入 Altium / 立创EDA）
+│   ├── great_wave_200x160.kicad_pro           # KiCad 7 project
+│   └── great_wave_200x160.kicad_pcb           # Native KiCad 7 PCB (importable into Altium or EasyEDA)
 ├── exports/
-│   ├── great_wave_200x160.step                # 3D STEP 机械模型（1.6mm 厚 + 334 钻孔）
-│   ├── great_wave_front.svg                   # 矢量预览图
-│   └── great_wave_assembly.pdf                # 1:1 制造工程图 PDF
-├── previews/                                  # 全部 gerbv 校验图、拟真渲染图与指标 JSON
-├── data/                                      # 参考原图与特征点数据集
-└── scripts/                                   # 完整可复现的重建与验证脚本
+│   ├── great_wave_200x160.step                # 3D STEP solid model (1.6 mm thick, 334 holes)
+│   ├── great_wave_front.svg                   # Front outline preview
+│   └── great_wave_assembly.pdf                # 1:1 fabrication drawing
+├── previews/                                  # gerbv renders, comparison sheets, and metrics JSON
+├── data/                                      # Reference photo and audited feature coordinates
+└── scripts/                                   # Reproducible Python build and verification pipeline
 ```
 
----
+## Reproducing the build locally
 
-## 本地一键复现与验证
-
-需要 Ubuntu/Linux 环境安装 `kicad`、`gerbv`、`potrace`、`fonts-noto-cjk-extra` 与 Python 依赖：
+Install `kicad`, `gerbv`, `potrace`, and `fonts-noto-cjk-extra` on Ubuntu or Debian, then run:
 
 ```bash
 pip install -r scripts/requirements.txt

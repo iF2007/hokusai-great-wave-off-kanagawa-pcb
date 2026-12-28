@@ -6,40 +6,57 @@
       160.0
     ],
     "silkscreen_over_soldermask_overlap_pct": 0.0,
+    "back_silkscreen_over_soldermask_overlap_pct": 0.0,
     "min_copper_to_edge_clearance_mm": 0.847,
     "drill_concentric_with_copper_pct": 100.0,
-    "bare_fr4_boats_area_mm2": 1200.5,
+    "drill_open_on_bottom_mask_pct": 100.0,
+    "bare_fr4_boats_area_mm2": 1179.57,
     "drill_audit": {
-      "tool_count": 6,
+      "tool_count": 5,
       "tools_mm": {
-        "T1": 0.45,
-        "T2": 0.5,
-        "T3": 0.75,
-        "T4": 1.0,
-        "T5": 1.25,
-        "T6": 3.2
+        "T1": 0.5,
+        "T2": 0.75,
+        "T3": 1.0,
+        "T4": 1.25,
+        "T5": 3.2
       },
       "hole_counts_by_diam": {
-        "0.450mm": 27,
-        "0.500mm": 31,
+        "0.500mm": 58,
         "0.750mm": 51,
         "1.000mm": 71,
         "1.250mm": 150,
         "3.200mm": 4
       },
       "total_holes": 334,
-      "min_drill_mm": 0.45,
+      "min_drill_mm": 0.5,
       "max_drill_mm": 3.2,
-      "min_hole_wall_gap_mm": 1.053,
+      "min_hole_wall_gap_mm": 1.003,
       "min_edge_clearance_mm": 2.4
     },
     "jlcpcb_2layer_standard_pass": true
   },
+  "cost_optimization_audit": {
+    "board_area_cm2": 320.0,
+    "large_board_surcharge_limit_cm2": 650.0,
+    "front_enig_exposed_pct": 11.03,
+    "back_enig_exposed_pct": 1.11,
+    "combined_enig_exposed_pct": 12.13,
+    "enig_surcharge_threshold_pct": 30.0,
+    "enig_area_surcharge_free": true,
+    "hole_density_per_m2": 10437.5,
+    "hole_density_surcharge_limit_per_m2": 150000.0,
+    "hole_density_surcharge_free": true,
+    "half_tented_via_plugging_risk": false,
+    "jlc_free_order_number_locator_on_back": true,
+    "drill_tool_count": 5,
+    "zero_internal_slots_or_vcuts": true,
+    "all_fab_surcharges_avoided": true
+  },
   "visual_fidelity_metrics": {
-    "ssim_grayscale_visible_area": 0.6862,
-    "foreground_recall_at_0.2mm_tol": 0.9049,
-    "foreground_precision_at_0.2mm_tol": 0.9463,
-    "foreground_f1_at_0.2mm_tol": 0.9251,
-    "foreground_pixel_iou": 0.7195
+    "ssim_grayscale_visible_area": 0.6647,
+    "foreground_recall_at_0.2mm_tol": 0.9078,
+    "foreground_precision_at_0.2mm_tol": 0.9314,
+    "foreground_f1_at_0.2mm_tol": 0.9195,
+    "foreground_pixel_iou": 0.7096
   }
 }

@@ -51,7 +51,7 @@ Standard 2-layer FR-4 manufacturing produces all four colors on the front side:
 | :--- | :--- | :--- |
 | Ocean and sky background | Closed `F.Mask` with empty `F.Cu` | Deep Prussian blue solder mask |
 | Outer border, title cartouche (`富嶽三十六景 神奈川沖浪裏`), sky traces, 334 plated through-hole rings, and 8 square pads | `F.Cu` copper with open `F.Mask` and ENIG finish | Reflective pale gold (or bright silver when ordered with lead-free HASL) |
-| Wave crests, 181 foam collar rings, 34 sea-spray droplets, Mount Fuji snow cap, and completed bottom waves | `F.SilkS` white ink with 0.0% overlap over `F.Mask` openings | Matte opaque white |
+| Wave crests, 181 foam collar rings, 94 graduated sea-spray droplets (0.98 to 1.56 mm), Mount Fuji snow cap, and completed bottom waves | `F.SilkS` white ink with 0.0% overlap over `F.Mask` openings | Matte opaque white |
 | Three wooden fishing boats and oarsmen | Open `F.Mask` with empty `F.Cu`, backed by a 91.58% solid `B.Cu` plane | Warm brown fiberglass backed by solid copper, accented with 27 gold-plated 0.50 mm rivets |
 
 ## Cost optimization review

@@ -53,10 +53,10 @@
     "all_fab_surcharges_avoided": true
   },
   "visual_fidelity_metrics": {
-    "ssim_grayscale_visible_area": 0.6647,
-    "foreground_recall_at_0.2mm_tol": 0.9078,
-    "foreground_precision_at_0.2mm_tol": 0.9314,
-    "foreground_f1_at_0.2mm_tol": 0.9195,
-    "foreground_pixel_iou": 0.7096
+    "ssim_grayscale_visible_area": 0.66,
+    "foreground_recall_at_0.2mm_tol": 0.909,
+    "foreground_precision_at_0.2mm_tol": 0.9242,
+    "foreground_f1_at_0.2mm_tol": 0.9166,
+    "foreground_pixel_iou": 0.7051
   }
 }

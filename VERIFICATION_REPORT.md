@@ -15,7 +15,7 @@ This report records the CAM parsing, design-for-manufacturing (DFM) checks, fabr
 
 - `pcbnew.LoadBoard("kicad/great_wave_200x160.kicad_pcb")` passed with 0 errors and 0 warnings.
 - The board bounding box measures `200.100 x 160.100 mm`, matching the `200.000 x 160.000 mm` outline plus the `0.100 mm` `Edge.Cuts` line width.
-- The board contains `342` footprints (4 corner M3 pads, 303 wave and sky vias, 27 boat rivet pads, and 8 square SMD pads) and `1123` drawing elements.
+- The board contains `342` footprints (4 corner M3 pads, 303 wave and sky vias, 27 boat rivet pads, and 8 square SMD pads) and `1183` drawing elements.
 - `kicad-cli pcb export step` generated [exports/great_wave_200x160.step](exports/great_wave_200x160.step) at `1.600 mm` thickness with 28 outline vertices and all 334 through-holes cut.
 - `gerbv 2.10.0` parsed all 8 exported manufacturing files with 0 errors and exact bounds `X = [0.000, 200.000] mm` and `Y = [-160.000, 0.000] mm`.
 
@@ -25,7 +25,7 @@ This report records the CAM parsing, design-for-manufacturing (DFM) checks, fabr
 | `great_wave_200x160-B_Cu.gbl` | Bottom copper backing plane for bare FR-4 boats and warp balance | 91.58% | PASS |
 | `great_wave_200x160-F_Mask.gts` | Top solder mask openings (ENIG regions and bare FR-4 boats) | 15.61% | PASS |
 | `great_wave_200x160-B_Mask.gbs` | Bottom solder mask openings (compact rings on all 334 PTH drills) | 2.33% | PASS |
-| `great_wave_200x160-F_Silkscreen.gto` | Top white silkscreen (waves, 181 foam collars, 34 spray droplets, Mount Fuji) | 16.84% | PASS |
+| `great_wave_200x160-F_Silkscreen.gto` | Top white silkscreen (waves, 181 foam collars, 94 spray droplets, Mount Fuji) | 17.14% | PASS |
 | `great_wave_200x160-B_Silkscreen.gbo` | Bottom caption and `JLCJLCJLCJLC` order-number locator | 0.13% | PASS |
 | `great_wave_200x160-Edge_Cuts.gm1` | Closed `200.0 x 160.0 mm` outline with `R0.5 mm` corners | 0.04% | PASS |
 | `great_wave_200x160.drl` | Excellon 2 plated through-hole drill file (5 tools, 334 holes) | 0.90% | PASS |
@@ -73,10 +73,10 @@ These metrics compare the perspective-rectified reference photo against the `ger
 
 | Metric | Value |
 | :--- | :---: |
-| Foreground recall at `0.2 mm` tolerance | `90.78%` |
-| Foreground precision at `0.2 mm` tolerance | `93.14%` |
-| Foreground F1 score at `0.2 mm` tolerance | `91.95%` |
-| Grayscale SSIM across unoccluded area | `0.6647` |
+| Foreground recall at `0.2 mm` tolerance | `90.90%` |
+| Foreground precision at `0.2 mm` tolerance | `92.42%` |
+| Foreground F1 score at `0.2 mm` tolerance | `91.66%` |
+| Grayscale SSIM across unoccluded area | `0.6600` |
 
 ### Revision history
 
@@ -84,5 +84,6 @@ These metrics compare the perspective-rectified reference photo against the `ger
 | :--- | :--- |
 | Revision 2 | Replaced top-right glare artifacts with CAD traces. Rebuilt top-left title cartouche calligraphy from `NotoSerifCJK-SemiBold.ttc` outlines. Added left-margin traces next to the cartouche, fixed the bottom-right trace elbow, prevented silkscreen merging in lower-right wave lines, restored 8 square SMD sky pads, and raised minimum hole wall spacing from `0.29 mm` to over `1.00 mm`. |
 | Revision 3 | Added dynamic tangent extension across the occluded bottom stand strip (`y = 148.8 mm` to `157.0 mm`) with zero trace crossings. Removed one stray white silkscreen speck in the open water region. |
-| Revision 4 | Added `181` white silkscreen wave-foam collar rings and `34` graduated sea-spray droplets (`0.72 mm` to `0.95 mm`) with `0.0%` mask overlap. Cleared residual glare noise above Mount Fuji. Opened compact `B.Mask` rings (`drill + 0.44 mm`) on all `334` PTH holes while holding combined ENIG gold area at `12.14%`. Unified the `27` boat rivets from `0.45 mm` to `0.50 mm` (reducing drill tools from `6` to `5`). Added the `JLCJLCJLCJLC` free order-number locator on `B.SilkS` and moved the back caption clear of all drills. |
+| Revision 4 | Added `181` white silkscreen wave-foam collar rings and `34` sea-spray droplets with `0.0%` mask overlap. Cleared residual glare noise above Mount Fuji. Opened compact `B.Mask` rings (`drill + 0.44 mm`) on all `334` PTH holes while holding combined ENIG gold area at `12.14%`. Unified the `27` boat rivets from `0.45 mm` to `0.50 mm` (reducing drill tools from `6` to `5`). Added the `JLCJLCJLCJLC` free order-number locator on `B.SilkS` and moved the back caption clear of all drills. |
 | Revision 4.1 | Fixed `preview_comparison_side_by_side.png` header bar placement so the top gold border and top M3 corner holes remain unclipped. Corrected `gerbv_cam_inspection.png` layer order so all 334 black drill holes appear centered inside their copper rings. Added `LICENSE` (MIT) and generated `previews/social_preview_1280x640.png` from the latest Gerber render. |
+| Revision 5 | Upgraded standalone white silkscreen sea-spray droplets from `34` subtle dots (`0.72` to `0.95 mm`) to `94` graduated beads (`0.98` to `1.56 mm`) across all four breaking-wave arcs using spiral clearance nudging (`0.0%` mask overlap, zero added fabrication cost), and regenerated all Gerber, 3D STEP, CAM, comparison, and social preview outputs. |

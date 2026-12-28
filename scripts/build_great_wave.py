@@ -651,35 +651,42 @@ def main() -> None:
             inner_r = pad_d * 0.5 + 0.16
             foam_collars.append(pt.buffer(outer_r, resolution=20).difference(pt.buffer(inner_r, resolution=20)))
 
-    # 2. Curated white silkscreen sea-spray droplets (diameter 0.68..0.98 mm, $0 extra fab cost).
-    #    Combines exact subtle white spray dots observed in the reference photo (spray_zoom_1..4)
-    #    with graduated Hokusai-style spray beads arcing off the breaking wave claws, left curl,
-    #    Boat 1 prow, foreground wave arch, and right foreground surge.
+    # 2. Curated white silkscreen sea-spray droplets (diameter 0.90..1.58 mm, $0 extra fab cost).
+    #    Combines reference-photo foam dots with Hokusai-style graduated spray beads arcing off
+    #    the breaking main claws, left curling foam, Boat 1 prow, foreground wave arch, and right
+    #    foreground surge. Local spiral nudging (<= 2.2 mm) finds the nearest clean blue pocket
+    #    so droplets never overlap F.Mask openings or merge into neighboring silkscreen lines.
     spray_droplet_specs: list[tuple[float, float, float]] = [
-        # --- Arc 1: Main Great Wave breaking claws & spray plume toward Mount Fuji ---
-        (74.2, 21.5, 0.85), (81.5, 22.8, 0.90), (88.0, 24.5, 0.85), (94.8, 27.2, 0.92),
-        (101.2, 31.8, 0.95), (108.5, 28.5, 0.88), (114.8, 33.8, 0.82), (105.5, 39.2, 0.92),
-        (121.8, 41.0, 0.84), (111.5, 45.8, 0.95), (126.5, 48.2, 0.78), (118.2, 52.8, 0.92),
-        (124.2, 57.5, 0.88), (129.8, 63.5, 0.76), (122.4, 65.5, 0.90), (121.0, 72.5, 0.85),
-        (115.2, 76.8, 0.82), (108.2, 74.8, 0.84), (101.8, 69.2, 0.88), (95.5, 62.5, 0.86),
-        (90.5, 72.0, 0.82), (96.0, 84.8, 0.78), (103.5, 84.5, 0.76), (113.5, 87.2, 0.74),
-        (123.5, 92.2, 0.72), (106.8, 96.8, 0.75), (116.8, 98.2, 0.72), (97.5, 97.5, 0.74),
-        (134.5, 69.5, 0.72), (132.0, 54.5, 0.72),
-        # --- Arc 2: Left curling wave claw & Boat 1 prow splash ---
-        (59.8, 31.2, 0.82), (66.5, 26.2, 0.85), (53.8, 46.2, 0.82), (61.5, 52.0, 0.80),
-        (69.5, 48.5, 0.82), (76.2, 55.8, 0.80), (41.0, 62.5, 0.86), (30.5, 65.5, 0.85),
-        (26.2, 74.0, 0.88), (44.5, 73.5, 0.86), (51.2, 77.2, 0.86), (57.8, 69.5, 0.84),
-        (36.5, 86.2, 0.85), (18.5, 81.5, 0.88), (24.5, 85.2, 0.85), (14.2, 92.5, 0.84),
-        (48.5, 86.0, 0.85), (22.0, 91.5, 0.80), (31.8, 95.2, 0.82), (43.5, 93.8, 0.82),
+        # --- Arc 1: Main Great Wave breaking claws & sweeping spray plume toward Mount Fuji ---
+        (73.5, 20.5, 1.32), (80.5, 21.8, 1.42), (87.8, 24.2, 1.48), (94.8, 26.8, 1.54),
+        (101.8, 30.8, 1.56), (108.6, 28.4, 1.44), (114.8, 33.6, 1.34), (105.5, 38.8, 1.50),
+        (121.6, 40.8, 1.32), (111.8, 45.6, 1.52), (126.4, 47.8, 1.24), (118.4, 52.4, 1.48),
+        (124.2, 57.4, 1.44), (130.0, 63.2, 1.18), (122.6, 65.4, 1.52), (121.0, 72.4, 1.36),
+        (115.2, 76.6, 1.26), (108.0, 74.6, 1.32), (101.8, 69.2, 1.46), (95.4, 62.6, 1.42),
+        (90.5, 71.8, 1.30), (96.0, 84.8, 1.16), (103.5, 84.5, 1.12), (113.5, 87.2, 1.14),
+        (123.5, 92.2, 1.08), (106.8, 96.8, 1.12), (116.8, 98.2, 1.04), (97.5, 97.5, 1.10),
+        (134.5, 69.5, 1.06), (132.0, 54.5, 1.10), (116.2, 26.5, 1.16), (127.8, 36.2, 1.08),
+        (135.2, 46.8, 1.02), (137.8, 60.5, 1.00), (128.5, 77.5, 1.12), (108.8, 60.8, 1.36),
+        (99.5, 48.2, 1.38), (91.5, 35.5, 1.40), (101.2, 104.2, 1.08), (111.5, 102.5, 1.02),
+        # --- Arc 2: Left curling wave claws & Boat 1 prow splash ---
+        (59.8, 30.8, 1.28), (66.5, 25.8, 1.32), (53.8, 45.8, 1.28), (61.5, 51.8, 1.26),
+        (69.5, 48.5, 1.30), (76.2, 55.8, 1.28), (41.0, 62.5, 1.36), (30.5, 65.5, 1.34),
+        (26.2, 74.0, 1.42), (44.5, 73.5, 1.38), (51.2, 77.2, 1.38), (57.8, 69.5, 1.34),
+        (36.5, 86.2, 1.36), (18.5, 81.5, 1.40), (24.5, 85.2, 1.36), (14.2, 92.5, 1.32),
+        (48.5, 86.0, 1.36), (22.0, 91.5, 1.28), (31.8, 95.2, 1.32), (43.5, 93.8, 1.30),
+        (56.5, 96.2, 1.22), (66.8, 86.5, 1.24), (74.5, 75.2, 1.22), (16.5, 68.5, 1.28),
         # --- Arc 3: Foreground wave arch & bottom-left crashing swell ---
-        (71.5, 124.2, 0.94), (62.4, 132.5, 0.88), (91.8, 117.2, 0.90), (89.2, 132.0, 0.88),
-        (76.5, 113.5, 0.85), (56.8, 138.0, 0.86), (44.2, 136.5, 0.84), (83.5, 141.5, 0.86),
-        (65.2, 115.2, 0.84), (78.8, 121.0, 0.84), (53.2, 128.5, 0.86), (47.5, 145.5, 0.82),
-        (33.5, 118.5, 0.84), (26.5, 126.5, 0.86), (18.2, 134.0, 0.84), (32.0, 143.0, 0.84),
-        (13.8, 122.5, 0.82), (21.5, 144.8, 0.80), (39.5, 126.2, 0.84), (67.0, 147.8, 0.82),
+        (71.5, 124.2, 1.48), (62.4, 132.5, 1.38), (91.8, 117.2, 1.42), (89.2, 132.0, 1.38),
+        (76.5, 113.5, 1.34), (56.8, 138.0, 1.34), (44.2, 136.5, 1.34), (83.5, 141.5, 1.34),
+        (65.2, 115.2, 1.30), (78.8, 121.0, 1.34), (53.2, 128.5, 1.36), (47.5, 145.5, 1.28),
+        (33.5, 118.5, 1.34), (26.5, 126.5, 1.36), (18.2, 134.0, 1.32), (32.0, 143.0, 1.32),
+        (13.8, 122.5, 1.28), (21.5, 144.8, 1.24), (39.5, 126.2, 1.34), (67.0, 147.8, 1.26),
+        (96.8, 127.8, 1.28), (102.5, 139.2, 1.24), (82.0, 151.5, 1.22), (59.5, 151.2, 1.22),
+        (11.8, 146.5, 1.24), (38.8, 149.8, 1.24), (24.5, 112.5, 1.26), (11.5, 108.5, 1.24),
         # --- Arc 4: Right foreground surge & Boat 3 splash ---
-        (146.5, 133.5, 0.78), (156.5, 124.5, 0.80), (175.5, 117.5, 0.78), (184.0, 106.5, 0.80),
-        (165.5, 116.8, 0.76), (141.5, 127.8, 0.78), (189.2, 116.5, 0.78), (168.0, 134.5, 0.76),
+        (146.5, 133.5, 1.22), (156.5, 124.5, 1.24), (175.5, 117.5, 1.24), (184.0, 106.5, 1.26),
+        (165.5, 116.8, 1.20), (141.5, 127.8, 1.22), (189.2, 116.5, 1.24), (168.0, 134.5, 1.22),
+        (151.8, 142.8, 1.18), (176.2, 129.5, 1.22), (186.5, 136.8, 1.20), (133.5, 135.2, 1.18),
     ]
 
     # Strict silkscreen keepout around ALL F.Mask openings (0.0% overlap guarantee!)
@@ -706,21 +713,50 @@ def main() -> None:
     silk_keepout = unary_union(mask_keepout_items).buffer(0)
     existing_silk = unary_union([white_wave_geom] + fuji_polys + foam_collars).difference(silk_keepout).buffer(0)
 
-    # Filter spray droplets so every single bead floats cleanly with >= 0.22mm gap from white lines,
-    # >= 0.34mm from F.Mask gold openings, and >= 0.45mm spacing from neighbor droplets.
-    droplet_keepout = unary_union([silk_keepout.buffer(0.18), existing_silk.buffer(0.22)]).buffer(0)
+    # Filter & locally nudge spray droplets so every bead floats cleanly with >= 0.24mm gap
+    # from white lines/collars, >= 0.36mm from F.Mask gold openings, and >= 0.65mm from neighbor beads.
+    droplet_keepout = unary_union([silk_keepout.buffer(0.20), existing_silk.buffer(0.24)]).buffer(0)
+    spiral_offsets: list[tuple[float, float]] = [(0.0, 0.0)]
+    for rad in (0.45, 0.90, 1.35, 1.80, 2.25):
+        for k in range(12):
+            ang = 2.0 * math.pi * k / 12.0
+            spiral_offsets.append((rad * math.cos(ang), rad * math.sin(ang)))
+
+    def _in_droplet_allowed_region(px: float, py: float) -> bool:
+        if not (4.5 <= px <= 195.5 and 4.5 <= py <= 155.0):
+            return False
+        if px <= 22.0 and py <= 66.0:  # Keep title cartouche corridor clean
+            return False
+        if px >= 142.0 and py <= 88.0:  # Keep calm upper-right sky traces clear
+            return False
+        if 114.0 <= px <= 152.0 and 99.0 <= py <= 122.0:  # Keep Mount Fuji silhouette crisp
+            return False
+        return True
+
     accepted_droplets: list[Polygon] = []
     accepted_centers: list[tuple[float, float, float]] = []
-    for dx, dy, diam in spray_droplet_specs:
-        if not (4.0 <= dx <= 196.0 and 4.0 <= dy <= 155.5):
-            continue
-        if any(math.hypot(dx - ax, dy - ay) < 0.5 * (diam + ad) + 0.45 for ax, ay, ad in accepted_centers):
-            continue
-        dot = ShpPoint(dx, dy).buffer(diam * 0.5, resolution=16)
-        if not dot.intersects(droplet_keepout):
-            accepted_droplets.append(dot)
-            accepted_centers.append((dx, dy, diam))
-    print(f"Added {len(foam_collars)} white wave-foam collars and {len(accepted_droplets)} crisp sea-spray droplets")
+    for dx, dy, target_diam in spray_droplet_specs:
+        placed = False
+        for scale in (1.0, 0.86, 0.74):
+            diam = round(max(0.90, target_diam * scale), 3)
+            for ox, oy in spiral_offsets:
+                px, py = dx + ox, dy + oy
+                if not _in_droplet_allowed_region(px, py):
+                    continue
+                if any(math.hypot(px - ax, py - ay) < 0.5 * (diam + ad) + 0.65 for ax, ay, ad in accepted_centers):
+                    continue
+                dot = ShpPoint(px, py).buffer(diam * 0.5, resolution=20)
+                if not dot.intersects(droplet_keepout):
+                    accepted_droplets.append(dot)
+                    accepted_centers.append((px, py, diam))
+                    placed = True
+                    break
+            if placed:
+                break
+    diams_accepted = [d for _, _, d in accepted_centers]
+    d_min = min(diams_accepted) if diams_accepted else 0.0
+    d_max = max(diams_accepted) if diams_accepted else 0.0
+    print(f"Added {len(foam_collars)} white wave-foam collars and {len(accepted_droplets)} crisp sea-spray droplets ({d_min:.2f}-{d_max:.2f} mm)")
 
     all_silk_geom = unary_union([existing_silk] + accepted_droplets).buffer(0)
     all_silk_geom = all_silk_geom.difference(silk_keepout).buffer(0)
@@ -915,11 +951,12 @@ def main() -> None:
         "boat_fr4_planks": len(boat_planks),
         "white_foam_collar_rings": len(foam_collars),
         "white_sea_spray_droplets": len(accepted_droplets),
+        "white_sea_spray_diam_range_mm": [round(d_min, 2), round(d_max, 2)],
         "gerber_files": [p.name for p in sorted(OUT_GERBER.iterdir()) if p.is_file()],
         "cad_exports": [p.name for p in sorted(OUT_EXPORTS.iterdir()) if p.is_file()],
     }
     (SCRATCH / "build_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print("V4 BUILD COMPLETE:", json.dumps(summary, indent=2))
+    print("V5 BUILD COMPLETE:", json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":
